@@ -742,7 +742,11 @@ public class CoatUtil {
 
 	public static void playClickSound() {
 		SoundManager soundManager = Minecraft.getInstance().getSoundManager();
-		soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		//# if MC_VERSION_NUMBER >= 260400
+		soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		//# else
+		//- soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		//# end
 	}
 
 	public static void setButtonPosition(Button button, int x, int y) {

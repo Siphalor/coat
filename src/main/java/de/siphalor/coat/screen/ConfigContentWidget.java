@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Renderable;
 //- import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
@@ -65,10 +66,15 @@ public interface ConfigContentWidget
 	//- default void renderWidget(PoseStack graphics, int mouseX, int mouseY, float delta) {}
 	//# end
 
-	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
-	default NarrationPriority narrationPriority() {
+	default NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.NONE;
 	}
+	//# elif MC_VERSION_NUMBER >= 11700
+	//- @Override
+	//- default NarrationPriority narrationPriority() {
+	//- 	return NarrationPriority.NONE;
+	//- }
 	//# end
 }

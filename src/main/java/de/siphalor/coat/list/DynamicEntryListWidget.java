@@ -36,6 +36,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 //- import net.minecraft.client.renderer.ShaderProgram;
 //- import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
@@ -947,10 +948,17 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		// TODO: narrations
 	}
 
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
-	public NarrationPriority narrationPriority() {
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.NONE;
 	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return NarrationPriority.NONE;
+	//- }
+	//# end
 	//# end
 
 	/**
