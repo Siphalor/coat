@@ -659,7 +659,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			//- entry.render(graphics, rowLeft, rowTop, rowWidth, relBottom - relTop, mouseX, mouseY, hoveredEntry == entry, delta);
 			//# end
 
-			if (relBottom > bottom) {
+			if (relBottom + entryAreaTop > bottom) {
 				break;
 			} else if (bottomIter.hasNext()) {
 				relTop = relBottom;
@@ -1168,7 +1168,8 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		 * Called when the focus on this element is lost. This can be used to clean up focuses of children.
 		 */
 		public void focusLost() {
-
+			// TODO: fix mc versions
+			setFocused(false);
 		}
 
 		//# if MC_VERSION_NUMBER >= 11700
