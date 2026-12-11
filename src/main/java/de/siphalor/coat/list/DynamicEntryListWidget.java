@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Renderable;
 //- import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -36,7 +37,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 //- import net.minecraft.client.renderer.ShaderProgram;
 //- import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.platform.InputConstants;
+//# if MC_VERSION_NUMBER >= 260400
 import net.minecraft.client.gui.narration.NarrationTrigger;
+//# end
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
@@ -47,7 +50,9 @@ import org.jetbrains.annotations.Nullable;
 //- import org.lwjgl.opengl.GL11;
 
 import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -654,7 +659,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			//- entry.render(graphics, rowLeft, rowTop, rowWidth, relBottom - relTop, mouseX, mouseY, hoveredEntry == entry, delta);
 			//# end
 
-			if (bottomIter.hasNext()) {
+			if (relBottom > bottom) {
+				break;
+			} else if (bottomIter.hasNext()) {
 				relTop = relBottom;
 				relBottom = bottomIter.nextInt();
 				entry = entryIter.next();
@@ -948,6 +955,35 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		// TODO: narrations
 	}
 
+	@Override
+	public Collection<? extends NarratableEntry> getNarratables() {
+		List<NarratableEntry> narratables = new ArrayList<>(20);
+		int entryTop = getEntryAreaTop();
+		for (int i = 0; i < entries.size(); i++) {
+			int entryBottom = entries.bottoms.getInt(i);
+			boolean entryVisible = entryTop < this.bottom && entryBottom > this.top;
+			for (NarratableEntry entryNarratable : entries.get(i).getNarratables()) {
+				if (entryVisible) {
+					narratables.add(entryNarratable);
+				} else {
+					narratables.add(new NarratableEntry() {
+						@Override
+						public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+							NarrationPriority inner = entryNarratable.narrationPriority(narrationTrigger);
+							return inner == NarrationPriority.HOVERED ? NarrationPriority.NONE : inner;
+						}
+
+						@Override
+						public void updateNarration(NarrationElementOutput output) {
+							entryNarratable.updateNarration(output);
+						}
+					});
+				}
+			}
+		}
+		return narratables;
+	}
+
 	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
@@ -956,7 +992,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 	//# else
 	//- @Override
 	//- public NarrationPriority narrationPriority() {
-	//- 	return NarrationPriority.NONE;
+	//- 	return NarrationPriority.of(getFocusedNarrationTarget() != null, getHoveredNarrationTarget() != null);
 	//- }
 	//# end
 	//# end
@@ -1076,7 +1112,11 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			//# if RENDERING == "POSE_STACK"
 			//- extends GuiComponent
 			//# end
-			implements GuiEventListener, TickableElement {
+			implements GuiEventListener, TickableElement
+			//# if MC_VERSION_NUMBER >= 11700
+			, NarratableEntry
+			//# end
+	{
 		/**
 		 * The parent element.
 		 */
@@ -1130,5 +1170,34 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		public void focusLost() {
 
 		}
+
+		//# if MC_VERSION_NUMBER >= 11700
+		@Override
+		public Collection<? extends NarratableEntry> getNarratables() {
+			if (this instanceof ContainerEventHandler) {
+				List<? extends GuiEventListener> children = ((ContainerEventHandler) this).children();
+				List<NarratableEntry> narratables = new ArrayList<>(children.size());
+				for (GuiEventListener child : children) {
+					if (child instanceof NarratableEntry) {
+						narratables.addAll(((NarratableEntry) child).getNarratables());
+					}
+				}
+				if (!narratables.isEmpty()) {
+					return narratables;
+				}
+			}
+			return Collections.emptyList();
+		}
+
+		@Override
+		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+			return NarrationPriority.NONE;
+		}
+
+		@Override
+		public void updateNarration(NarrationElementOutput output) {
+
+		}
+		//# end
 	}
 }

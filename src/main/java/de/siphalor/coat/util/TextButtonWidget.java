@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * A button widget that only renders as text.
@@ -26,6 +27,9 @@ public class TextButtonWidget extends Button {
 	//# end
 	@Setter
 	private boolean hoverEffect = true;
+	//# if MC_VERSION_NUMBER >= 11903
+	private Component narrationMessage;
+	//# end
 
 	//#if MC_VERSION_NUMBER >= 12110
 	@Setter
@@ -54,6 +58,20 @@ public class TextButtonWidget extends Button {
 		);
 		setMessage(message);
 	}
+
+	//# if MC_VERSION_NUMBER >= 11903
+	public void setNarrationMessage(Component narrationMessage) {
+		this.narrationMessage = narrationMessage;
+	}
+
+	@Override
+	protected MutableComponent createNarrationMessage() {
+		if (narrationMessage == null) {
+			return super.createNarrationMessage();
+		}
+		return MutableComponent.create(narrationMessage.getContents());
+	}
+	//# end
 
 	/**
 	 * {@inheritDoc}

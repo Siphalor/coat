@@ -16,11 +16,15 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+//- import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -44,6 +48,8 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 	//- private Component text;
 	//# end
 
+	private boolean hovered;
+
 	/**
 	 * Constructs a new message list entry.
 	 *
@@ -52,7 +58,10 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 	public MessageListEntry(Message message) {
 		this.message = message;
 		//# if MC_VERSION_NUMBER >= 11903
-		jumpButton = Button.builder(JUMP_TEXT, button -> this.jumpClicked()).size(100, 20).build();
+		jumpButton = Button.builder(JUMP_TEXT, button -> this.jumpClicked())
+				.size(100, 20)
+				.createNarration(_default -> _default.get().append(" ").append(message.getText()))
+				.build();
 		//# else
 		//- jumpButton = new Button(0, 0, 100, 20, JUMP_TEXT, button -> this.jumpClicked());
 		//# end
@@ -120,6 +129,8 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 	//# end
+		this.hovered = hovered;
+
 		Font font = Minecraft.getInstance().font;
 		//# if MC_VERSION_NUMBER >= 12108
 		ScreenRectangle nameRect = new ScreenRectangle(
@@ -200,4 +211,18 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 	public List<? extends GuiEventListener> children() {
 		return Collections.singletonList(jumpButton);
 	}
+
+	//# if MC_VERSION_NUMBER >= 11700
+	public Collection<? extends NarratableEntry> getNarratables() {
+		List<NarratableEntry> narratables = new ArrayList<>(2);
+		narratables.add(this);
+		narratables.addAll(jumpButton.getNarratables());
+		return narratables;
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(false, hovered, narrationTrigger);
+	}
+	//# end
 }

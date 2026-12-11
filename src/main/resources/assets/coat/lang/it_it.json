@@ -12,7 +12,7 @@
     "coat.message.level.error": "Errore",
     "coat.tree.expand": "+",
     "coat.tree.collapse": "-",
-    "coat.tree.open": "Aperto",
+    "coat.entry.link.open": "Aperto",
     "coat.action.abort.screen.title": "Eliminazione modifiche!",
     "coat.action.abort.screen.desc": "Stai per scartare tutte le modifiche che hai fatto. Vuoi continuare?",
     "coat.action.save.warnings": "Ci sono alcuni avvisi nella configurazione corrente.\nPer favore, guardarli prima di procedere."

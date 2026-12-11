@@ -3,10 +3,22 @@ package de.siphalor.coat.input;
 //- import com.mojang.blaze3d.vertex.PoseStack;
 //- import com.mojang.blaze3d.vertex.PoseStack;
 //- import net.minecraft.client.gui.GuiGraphics;
+import de.siphalor.coat.Coat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 //- import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * A user input for a configuration entry.
@@ -16,6 +28,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 public interface ConfigInput<V>
 		extends GuiEventListener,
 		/*# if MC_VERSION_NUMBER >= 11903 */Renderable/*# else *//*- Widget *//*# end */
+		/*# if MC_VERSION_NUMBER >= 11700 */, NarratableEntry/*# end */
 {
 	/**
 	 * Get a hint for how wide the input should render.
@@ -116,4 +129,34 @@ public interface ConfigInput<V>
 		//- float tickDelta
 		//# end
 	);
+
+	@Override
+	default Collection<? extends NarratableEntry> getNarratables() {
+		if (this instanceof ContainerEventHandler) {
+			List<NarratableEntry> narratables = new ArrayList<>();
+			for (GuiEventListener child : ((ContainerEventHandler) this).children()) {
+				if (child instanceof NarratableEntry) {
+					narratables.add((NarratableEntry) child);
+				}
+			}
+			if (!narratables.isEmpty()) {
+				return narratables;
+			}
+		}
+		return Collections.singletonList(this);
+	}
+
+	@Override
+	default NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.NONE;
+	}
+
+	@Override
+	default void updateNarration(NarrationElementOutput output) {
+		String valueText = getValue() == null ? "empty" : getValue().toString();
+		output.add(
+				NarratedElementType.TITLE,
+				Component.translatable(Coat.MOD_ID + ".config.input.narration.fallback", valueText)
+		);
+	}
 }

@@ -16,10 +16,15 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -27,8 +32,14 @@ import java.util.List;
 /**
  * An entry linking to an entry.
  */
-public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry {
-	private static final String OPEN_TEXT_KEY = Coat.MOD_ID + ".tree.open";
+public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
+	//# if MC_VERSION_NUMBER >= 11700
+	implements NarratableEntry
+	//# end
+{
+	private static final String NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.link.narration";
+	private static final String OPEN_TEXT_KEY = Coat.MOD_ID + ".entry.link.open";
+	private static final String OPEN_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.link.open.narration";
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component OPEN_TEXT = Component.translatable(OPEN_TEXT_KEY);
 	//# else
@@ -54,7 +65,10 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry {
 	public ConfigContainerLinkEntry(ConfigContentWidget configWidget) {
 		this.configWidget = configWidget;
 		//# if MC_VERSION_NUMBER >= 11903
-		button = Button.builder(OPEN_TEXT, button -> this.clicked()).size(50, 20).build();
+		button = Button.builder(OPEN_TEXT, button -> this.clicked())
+				.size(50, 20)
+				.createNarration(_default -> Component.translatable(OPEN_NARRATION_TEXT_KEY, configWidget.getName()))
+				.build();
 		//# else
 		//- button = new Button(0, 0, 50, 20, OPEN_TEXT, button -> this.clicked());
 		//# end
@@ -189,4 +203,26 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry {
 	public List<? extends GuiEventListener> children() {
 		return Collections.singletonList(button);
 	}
+
+	//# if MC_VERSION_NUMBER >= 11700
+	public Collection<? extends NarratableEntry> getNarratables() {
+		List<NarratableEntry> narratables = new ArrayList<>(2);
+		narratables.add(this);
+		narratables.add(button);
+		return narratables;
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.NONE;
+	}
+
+	@Override
+	public void updateNarration(NarrationElementOutput output) {
+		output.add(
+				NarratedElementType.TITLE,
+				Component.translatable(NARRATION_TEXT_KEY, configWidget.getName())
+		);
+	}
+	//# end
 }

@@ -9,16 +9,28 @@
 
 	"coat.default": "Default",
 	"coat.default.hover": "Reset to:",
+	"coat.entry.message.narration": "%s: %s",
+	"coat.entry.details.expand.narration": "Show details for %s",
+	"coat.entry.details.collapse.narration": "Hide details for %s",
+
+	"coat.entry.link.narration": "Sub category %s",
+	"coat.entry.link.open": "Open",
+	"coat.entry.link.open.narration": "Open sub category %s",
 
 	"coat.input.enumerated.null": "Unset",
 	"coat.list.append": "Create new entry",
+	"coat.list.delete.narration": "Delete list entry",
 
 	"coat.message.jump": "Go to issue",
 	"coat.message.level.info": "Info",
 	"coat.message.level.warning": "Warning",
 	"coat.message.level.error": "Error",
 
+	"coat.tree.narration": "%s. Config category. Activate to open.",
 	"coat.tree.expand": "+",
+	"coat.tree.expand.narration": "Expand %s. Activate to reveal sub-categories.",
 	"coat.tree.collapse": "-",
-	"coat.tree.open": "Open"
+	"coat.tree.collapse.narration": "Collapse %s. Activate to hide sub-categories.",
+
+	"coat.input.narration.fallback": "Config input, current value: %s"
 }

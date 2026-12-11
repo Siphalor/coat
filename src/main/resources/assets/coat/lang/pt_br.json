@@ -12,7 +12,7 @@
     "coat.message.level.error": "Erro",
     "coat.tree.expand": "+",
     "coat.tree.collapse": "-",
-    "coat.tree.open": "Abrir",
+    "coat.entry.link.open": "Abrir",
     "coat.action.abort": "Abortar",
     "coat.action.abort.screen.desc": "Você está prestes a descartar todas as mudanças que fez. Você quer continuar?",
     "coat.action.save.warnings": "Há alguns avisos na configuração atual.\nPor favor dê uma olhada e depois continue."

@@ -7,6 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -22,6 +25,7 @@ public class ConfigListTextEntry extends ConfigContainerEntry {
 	private final Component text;
 	private List<FormattedCharSequence> multilineText;
 	private int height;
+	private boolean hovered;
 
 	public ConfigListTextEntry(Component text) {
 		super();
@@ -61,6 +65,8 @@ public class ConfigListTextEntry extends ConfigContainerEntry {
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 	//# end
+		this.hovered = hovered;
+
 		for (int i = 0; i < multilineText.size(); i++) {
 			//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE" || RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 			graphics.text(font, multilineText.get(i), x, y + i * 9, CoatUtil.TEXT_COLOR.getArgb(), false);
@@ -96,6 +102,18 @@ public class ConfigListTextEntry extends ConfigContainerEntry {
 	@Override
 	public boolean isFocused() {
 		return false;
+	}
+	//# end
+
+	//# if MC_VERSION_NUMBER >= 11700
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(false, hovered, narrationTrigger);
+	}
+
+	@Override
+	public void updateNarration(NarrationElementOutput output) {
+		output.add(NarratedElementType.TITLE, text);
 	}
 	//# end
 }

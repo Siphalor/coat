@@ -22,6 +22,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,13 +33,15 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 //- import net.minecraft.network.chat.TranslatableComponent;
 
-//- import java.util.ArrayList;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collection;
+//- import java.util.Collections;
 //- import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * A config entry with an input, a description and a reset button.
@@ -45,6 +51,8 @@ import java.util.Objects;
 public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry implements InputChangeListener<V> {
 	private static final String DEFAULT_TEXT_KEY = Coat.MOD_ID + ".default";
 	private static final String DEFAULT_HOVER_TEXT_KEY = Coat.MOD_ID + ".default.hover";
+	private static final String EXPAND_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.details.expand.narration";
+	private static final String COLLAPSE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.details.collapse.narration";
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component DEFAULT_TEXT = Component.translatable(DEFAULT_TEXT_KEY);
 	private static final Component DEFAULT_HOVER_TEXT = Component.translatable(DEFAULT_HOVER_TEXT_KEY);
@@ -58,10 +66,16 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	private static final int TEXT_INDENT = 8;
 	private final Font font;
 	private final TextButtonWidget nameWidget;
+	//# if MC_VERSION_NUMBER >= 11700
+	private final NameWidgetNarratableEntry nameWidgetNarratableEntry;
+	//# end
 	private final Component description;
 	private MultiLineLabel descriptionMultiline;
 	private final ConfigEntryHandler<V> entryHandler;
 	private final ConfigInput<V> input;
+	//# if MC_VERSION_NUMBER >= 11700
+	private final ConfigInputNarratableEntry inputNarratableEntry;
+	//# end
 	@Getter(AccessLevel.PRIVATE)
 	private final Button defaultButton;
 	private Collection<Message> messages;
@@ -76,6 +90,8 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	@Getter
 	private boolean isExpansionEmpty;
 	private boolean hovered;
+	private Message hoveredMessage;
+	private boolean hoveredDescription;
 	private int leftInputOffset;
 	private int inputWidth;
 
@@ -91,6 +107,9 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		super();
 		nameWidget = new TextButtonWidget(0, 0, 100, 12, name, button -> userToggleExpansion());
 		nameWidget.setHoverEffect(false);
+		//# if MC_VERSION_NUMBER >= 11903
+		updateNameNarration();
+		//# end
 		//# if MC_VERSION_NUMBER >= 12110
 		nameWidget.setActionCursorType(CoatCursorTypes.helpCursor());
 		//# end
@@ -99,6 +118,11 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		this.entryHandler = entryHandler;
 		this.input = input;
 		input.setChangeListener(this);
+		//# if MC_VERSION_NUMBER >= 11700
+		this.nameWidgetNarratableEntry = new NameWidgetNarratableEntry();
+		this.inputNarratableEntry = new ConfigInputNarratableEntry();
+		//# end
+
 		Minecraft minecraft = Minecraft.getInstance();
 		font = minecraft.font;
 		//# if MC_VERSION_NUMBER >= 11903
@@ -139,6 +163,9 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		}
 		boolean old = this.expanded;
 		this.expanded = expanded;
+		//# if MC_VERSION_NUMBER >= 11903
+		updateNameNarration();
+		//# end
 		if (old != expanded) {
 			parent.entryHeightChanged(this);
 		}
@@ -207,7 +234,19 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 			name.setStyle(level.getTextStyle());
 		}
 		nameWidget.setMessage(name);
+		//# if MC_VERSION_NUMBER >= 11903
+		updateNameNarration();
+		//# end
 	}
+
+	//# if MC_VERSION_NUMBER >= 11903
+	private void updateNameNarration() {
+		nameWidget.setNarrationMessage(Component.translatable(
+				expanded ? COLLAPSE_NARRATION_TEXT_KEY : EXPAND_NARRATION_TEXT_KEY,
+				nameWidget.getMessage()
+		));
+	}
+	//# end
 
 	/**
 	 * {@inheritDoc}
@@ -231,6 +270,8 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	@Override
 	//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 	//# elif RENDERING == "GUI_GRAPHICS"
@@ -241,8 +282,6 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		int inputHeight = input.getHeight();
 		int messageHeight = Math.max(20, inputHeight);
 		int top = y + CoatUtil.MARGIN;
-		int right = x + entryWidth;
-		int bottom = y + entryHeight;
 
 		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 		this.hovered = hovered && graphics.mouseY() >= y + CoatUtil.MARGIN;
@@ -265,10 +304,16 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 
 		int textY = top + (int) ((messageHeight - 8) / 2F);
 
+		int inputLeft = x + leftInputOffset;
+		boolean hoveredInput = hovered && mouseY >= top && mouseY < top + inputHeight
+				&& mouseX >= inputLeft && mouseX < inputLeft + inputWidth;
 		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
-		input.render(graphics, x + leftInputOffset, top + (messageHeight - inputHeight) / 2, inputWidth, entryHeight, hovered);
+		input.render(graphics, inputLeft, top + (messageHeight - inputHeight) / 2, inputWidth, entryHeight, hoveredInput);
 		//# else
-		//- input.render(graphics, x + leftInputOffset, top + (messageHeight - inputHeight) / 2, inputWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
+		//- input.render(graphics, x + leftInputOffset, top + (messageHeight - inputHeight) / 2, inputWidth, entryHeight, mouseX, mouseY, hoveredInput, tickDelta);
+		//# end
+		//# if MC_VERSION_NUMBER >= 11700
+		inputNarratableEntry.hovered = hoveredInput;
 		//# end
 
 		CoatUtil.setButtonPosition(defaultButton, x + entryWidth - defaultButton.getWidth() + CoatUtil.HALF_MARGIN, top);
@@ -285,20 +330,32 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		//- nameWidget.render(graphics, mouseX, mouseY, tickDelta);
 		//# end
 
+		hoveredMessage = null;
 		int curY = top + messageHeight + CoatUtil.MARGIN;
 		int msgX = x + TEXT_INDENT;
 		int msgWidth = entryWidth - TEXT_INDENT;
 		for (Message message : messages) {
 			if (message.getLevel().getSeverity() >= Message.Level.DISPLAY_THRESHOLD) {
-				curY = drawMessageParagraph(graphics, msgX, curY, msgWidth, message);
+				int paragraphBottom = drawMessageParagraph(graphics, msgX, curY, msgWidth, message);
+				if (hovered && mouseY >= curY && mouseY < paragraphBottom) {
+					hoveredMessage = message;
+				}
+				curY = paragraphBottom;
 			}
 		}
 
 		if (isExpanded()) {
 			for (Message message : messages) {
 				if (message.getLevel().getSeverity() < Message.Level.DISPLAY_THRESHOLD) {
-					curY = drawMessageParagraph(graphics, msgX, curY, msgWidth, message);
+					int paragraphBottom = drawMessageParagraph(graphics, msgX, curY, msgWidth, message);
+					if (hovered && mouseY >= curY && mouseY < paragraphBottom) {
+						hoveredDescription = true;
+					}
+					curY = paragraphBottom;
 				}
+			}
+			if (hovered && mouseY >= curY) {
+				hoveredDescription = true;
 			}
 
 			//# if MC_VERSION_NUMBER >= 12111
@@ -308,6 +365,8 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 			//# else
 			//- descriptionMultiline.renderLeftAlignedNoShadow(graphics, msgX, curY, 9, CoatUtil.SECONDARY_TEXT_COLOR.getArgb());
 			//# end
+		} else {
+			hoveredDescription = false;
 		}
 	}
 
@@ -481,6 +540,16 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		return messages;
 	}
 
+	@Override
+	public Collection<Message> getDisplayMessages() {
+		if (expanded) {
+			return messages;
+		}
+		return messages.stream()
+				.filter(message -> message.getLevel().getSeverity() >= Message.Level.DISPLAY_THRESHOLD)
+				.collect(Collectors.toList());
+	}
+
 	/**
 	 * Sets the current messages to be displayed for this entry.
 	 *
@@ -537,4 +606,65 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		}
 		return false;
 	}
+
+	//# if MC_VERSION_NUMBER >= 11700
+	@Override
+	public Collection<? extends NarratableEntry> getNarratables() {
+		List<NarratableEntry> narratables = new ArrayList<>();
+		narratables.add(this);
+		narratables.add(nameWidgetNarratableEntry);
+		narratables.add(inputNarratableEntry);
+		narratables.add(defaultButton);
+		return narratables;
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(
+				false,
+				hoveredMessage != null || hoveredDescription,
+				narrationTrigger
+		);
+	}
+
+	@Override
+	public void updateNarration(NarrationElementOutput output) {
+		if (hoveredMessage != null) {
+			output.add(NarratedElementType.TITLE, getMessageNarration(hoveredMessage));
+		} else if (hoveredDescription) {
+			output.add(NarratedElementType.HINT, description);
+		}
+	}
+
+	private class NameWidgetNarratableEntry implements NarratableEntry {
+		@Override
+		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+			return NarrationPriority.of(nameWidget.isFocused(), nameWidget.isHovered(), narrationTrigger);
+		}
+
+		@Override
+		public void updateNarration(NarrationElementOutput output) {
+			nameWidget.updateNarration(output);
+			updateDisplayMessageNarration(output);
+			if (expanded) {
+				output.nest().add(NarratedElementType.HINT, description);
+			}
+		}
+	}
+
+	private class ConfigInputNarratableEntry implements NarratableEntry {
+		private boolean hovered;
+
+		@Override
+		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+			return NarrationPriority.of(getFocused() == input, hovered, narrationTrigger);
+		}
+
+		@Override
+		public void updateNarration(NarrationElementOutput output) {
+			input.updateNarration(output);
+			updateDisplayMessageNarration(output);
+		}
+	}
+	//# end
 }

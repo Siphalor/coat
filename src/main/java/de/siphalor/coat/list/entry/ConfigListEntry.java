@@ -3,6 +3,7 @@ package de.siphalor.coat.list.entry;
 import com.google.common.collect.ImmutableList;
 //- import com.mojang.blaze3d.systems.RenderSystem;
 //- import com.mojang.blaze3d.vertex.PoseStack;
+import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.input.ConfigInput;
 import de.siphalor.coat.list.complex.ConfigListWidget;
@@ -15,11 +16,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 //- import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -36,8 +40,12 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 	//# end
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component DELETE_BUTTON_TEXT = Component.literal("x");
+	private static final String DELETE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".list.delete.narration";
+	private static final Component DELETE_NARRATION_TEXT = Component.translatable(DELETE_NARRATION_TEXT_KEY);
 	//# else
 	//- private static final Component DELETE_BUTTON_TEXT = new TextComponent("x");
+	//- private static final String DELETE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".list.delete.narration";
+	//- private static final Component DELETE_NARRATION_TEXT = new TranslatableComponent(DELETE_NARRATION_TEXT_KEY);
 	//# end
 
 	private final ConfigInput<V> input;
@@ -45,11 +53,14 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 	@Setter
 	@Getter
 	private boolean dragFollow;
+	private boolean hovered;
 
 	public ConfigListEntry(ConfigInput<V> input) {
 		this.input = input;
 		//# if MC_VERSION_NUMBER >= 11903
-		deleteWidget = Button.builder(DELETE_BUTTON_TEXT, button -> this.deleteClicked()).size(20, 20).build();
+		deleteWidget = Button.builder(DELETE_BUTTON_TEXT, button -> this.deleteClicked())
+				.createNarration(defaultNarration -> Component.translatable("gui.narrate.button", DELETE_NARRATION_TEXT))
+				.size(20, 20).build();
 		//# else
 		//- deleteWidget = new Button(0, 0, 20, 20, DELETE_BUTTON_TEXT, button -> this.deleteClicked());
 		//# end
@@ -72,6 +83,8 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 	//# end
+		this.hovered = hovered;
+
 		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 		if (isDragFollow()) {
 			y = graphics.mouseY() - entryHeight / 2;
@@ -149,4 +162,20 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 	public List<? extends GuiEventListener> children() {
 		return ImmutableList.of(input, deleteWidget);
 	}
+
+	//# if MC_VERSION_NUMBER >= 11700
+	@Override
+	public Collection<? extends NarratableEntry> getNarratables() {
+		List<NarratableEntry> narratables = new ArrayList<>();
+		narratables.add(this);
+		narratables.addAll(input.getNarratables());
+		narratables.addAll(deleteWidget.getNarratables());
+		return narratables;
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(false, hovered, narrationTrigger);
+	}
+	//# end
 }

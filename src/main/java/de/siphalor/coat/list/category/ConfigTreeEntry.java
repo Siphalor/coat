@@ -14,6 +14,9 @@ import lombok.Setter;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
@@ -33,6 +36,9 @@ import java.util.stream.Collectors;
 public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 	private static final String EXPAND_TEXT_KEY = Coat.MOD_ID + ".tree.expand";
 	private static final String COLLAPSE_TEXT_KEY = Coat.MOD_ID + ".tree.collapse";
+	private static final String EXPAND_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.expand.narration";
+	private static final String COLLAPSE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.collapse.narration";
+	private static final String CATEGORY_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.narration";
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component EXPAND_TEXT = Component.translatable(EXPAND_TEXT_KEY);
 	private static final Component COLLAPSE_TEXT = Component.translatable(COLLAPSE_TEXT_KEY);
@@ -83,6 +89,7 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		this.temporary = temporary;
 		collapseButton = new TextButtonWidget(x, y, 7, 9, EXPAND_TEXT, button -> setExpanded(!isExpanded()));
 		nameButton = new TextButtonWidget(x, y, 100, 9, name, button -> (CoatUtil.<ConfigScreen>getOpenScreen()).openCategory(this));
+		nameButton.setNarrationMessage(Component.translatable(CATEGORY_NARRATION_TEXT_KEY, name));
 
 		List<ConfigTreeEntry> list = new ArrayList<>();
 		for (ConfigContentWidget subWidget : contentWidget.getSubTrees()) {
@@ -91,6 +98,8 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 			list.add(treeEntry);
 		}
 		subTrees = list;
+
+		updateCollapseButtonNarrationMessage();
 	}
 
 	/**
@@ -193,6 +202,21 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		} else {
 			collapseButton.setMessage(EXPAND_TEXT);
 		}
+		updateCollapseButtonNarrationMessage();
+	}
+
+	private void updateCollapseButtonNarrationMessage() {
+		if (expanded) {
+			collapseButton.setNarrationMessage(Component.translatable(
+					COLLAPSE_NARRATION_TEXT_KEY,
+					nameButton.getMessage()
+			));
+		} else {
+			collapseButton.setNarrationMessage(Component.translatable(
+					EXPAND_NARRATION_TEXT_KEY,
+					nameButton.getMessage()
+			));
+		}
 	}
 
 	/**
@@ -268,7 +292,9 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 			children.add(collapseButton);
 		}
 		children.add(nameButton);
-		children.addAll(subTrees);
+		if (expanded) {
+			children.addAll(subTrees);
+		}
 		return children;
 	}
 
@@ -307,5 +333,28 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 	@Override
 	public void focusLost() {
 		setFocused(null);
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.NONE;
+	}
+
+	@Override
+	public Collection<? extends NarratableEntry> getNarratables() {
+		ArrayList<NarratableEntry> narratables = new ArrayList<>(subTrees.size() + 2);
+		if (!subTrees.isEmpty()) {
+			narratables.addAll(collapseButton.getNarratables());
+		}
+		narratables.addAll(nameButton.getNarratables());
+		if (expanded) {
+			subTrees.forEach(subTree -> narratables.addAll(subTree.getNarratables()));
+		}
+		return narratables;
+	}
+
+	@Override
+	public void updateNarration(NarrationElementOutput output) {
+
 	}
 }
