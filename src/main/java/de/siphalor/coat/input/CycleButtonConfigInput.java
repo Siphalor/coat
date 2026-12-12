@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 //- import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -47,11 +48,11 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 		this.value = value;
 		determinePreferredWidth();
 		//# if MC_VERSION_NUMBER >= 11903
-		this.button = Button.builder(getButtonText(), (_button) -> onClick())
+		this.button = Button.builder(getValueDisplayText(value), (_button) -> onClick())
 				.size(preferredWidth, 20)
 				.build();
 		//# else
-		//- this.button = new Button(0, 0, preferredWidth, 20, getButtonText(), (_button) -> onClick());
+		//- this.button = new Button(0, 0, preferredWidth, 20, getValueDisplayText(value), (_button) -> onClick());
 		//# end
 	}
 
@@ -113,11 +114,7 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 	}
 
 	private void valueChanged() {
-		if (value != null) {
-			button.setMessage(enumeratedMaterial.asText(value));
-		} else {
-			button.setMessage(getButtonText());
-		}
+		button.setMessage(getValueDisplayText(value));
 		if (changeListener != null) {
 			changeListener.inputChanged(value);
 		}
@@ -128,7 +125,7 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 		this.changeListener = changeListener;
 	}
 
-	private Component getButtonText() {
+	private Component getValueDisplayText(T value) {
 		if (value != null) {
 			return enumeratedMaterial.asText(value);
 		}
@@ -229,7 +226,7 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
-		return NarrationPriority.of(isFocused(), button.isHovered(), narrationTrigger);
+		return button.narrationPriority(narrationTrigger);
 	}
 	//# else
 	//- @Override
@@ -240,7 +237,29 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 
 	@Override
 	public void updateNarration(NarrationElementOutput output) {
-
+		output.add(NarratedElementType.TITLE, getValueDisplayText(value));
+		if (isActive()) {
+			Component nextValueText = getValueDisplayText(nextValue());
+			if (getFocused() != null) {
+				output.add(
+						NarratedElementType.USAGE,
+						//# if MC_VERSION_NUMBER >= 11900
+						Component.translatable("narration.cycle_button.usage.focused", nextValueText)
+						//# else
+						//- new TranslatableComponent("narration.cycle_button.usage.focused", nextValueText)
+						//# end
+				);
+			} else {
+				output.add(
+						NarratedElementType.USAGE,
+						//# if MC_VERSION_NUMBER >= 11900
+						Component.translatable("narration.cycle_button.usage.hovered", nextValueText)
+						//# else
+						//- new TranslatableComponent("narration.cycle_button.usage.hovered", nextValueText)
+						//# end
+				);
+			}
+		}
 	}
 	//# end
 }
