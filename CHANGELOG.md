@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-12
+### Added
+- Added support for narrations starting from Minecraft 1.17.
+- Added proper support for focus navigation with arrow keys.
+- Horizontally auto-scrolling text on Minecraft 1.21.8 and above now also display a tooltip with the full text.
+
+### Fixed
+- In newer versions the color and styling (e.g. italic) of horizontally auto-scrolling text were not showing.
+- Background textures of "link" entries were anchored to the window root instead of the entry itself, notable when scrolling.
+
 ## [1.1.3] - 2026-06-13
 ### Added
 - Added support for Minecraft 26.2.
