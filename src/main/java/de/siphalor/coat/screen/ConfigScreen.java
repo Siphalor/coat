@@ -396,4 +396,11 @@ public class ConfigScreen extends Screen {
 		//- drawCenteredString(graphics, font, this.visualTitle, this.width / 2, 8, CoatColor.WHITE.getArgb());
 		//# end
 	}
+
+	//# if MC_VERSION_NUMBER >= 11700
+	@Override
+	public Component getNarrationMessage() {
+		return visualTitle;
+	}
+	//# end
 }
