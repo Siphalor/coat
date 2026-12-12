@@ -125,13 +125,13 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		this.hovered = hovered;
 
@@ -216,7 +216,7 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 		return Collections.singletonList(jumpButton);
 	}
 
-	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 12104
 	public Collection<? extends NarratableEntry> getNarratables() {
 		List<NarratableEntry> narratables = new ArrayList<>(2);
 		narratables.add(this);
@@ -224,9 +224,36 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 		return narratables;
 	}
 
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.of(false, hovered, narrationTrigger);
 	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return hovered ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+	//# end
+	//# elif MC_VERSION_NUMBER >= 11700
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+		//- if (hovered) {
+		//- 	return NarrationPriority.HOVERED;
+		//- } else if (getFocused() != null) {
+		//- 	return NarrationPriority.FOCUSED;
+		//- } else {
+		//- 	return NarrationPriority.NONE;
+		//- }
+	//- }
+
+	//- @Override
+	//- public void updateNarration(NarrationElementOutput output) {
+		//- if (jumpButton.isHovered() || jumpButton.isFocused()) {
+		//- 	jumpButton.updateNarration(output);
+		//- } else {
+		//- 	super.updateNarration(output);
+		//- }
+	//- }
 	//# end
 }

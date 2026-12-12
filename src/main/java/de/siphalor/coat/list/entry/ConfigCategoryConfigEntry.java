@@ -9,6 +9,7 @@ import de.siphalor.coat.handler.ConfigEntryHandler;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.input.ConfigInput;
 import de.siphalor.coat.input.InputChangeListener;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
 import de.siphalor.coat.util.CoatUtil;
 import de.siphalor.coat.util.TextButtonWidget;
 import lombok.AccessLevel;
@@ -280,26 +281,24 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		int mouseY = graphics.mouseY();
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		int inputHeight = input.getHeight();
 		int messageHeight = Math.max(20, inputHeight);
 		int top = y + CoatUtil.MARGIN;
+		int right = x + entryWidth;
+		int bottom = y + entryHeight;
 
-		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
-		this.hovered = hovered && graphics.mouseY() >= y + CoatUtil.MARGIN;
-		//# else
-		//- this.hovered = hovered && mouseY >= y + CoatUtil.MARGIN;
-		//# end
+		this.hovered = hovered && mouseY >= y + CoatUtil.MARGIN;
 		if (this.hovered) {
-			//# if RENDERING == "GUI_GRAPHICS"
-			//- graphics.fill(x, top, right, bottom, CoatUtil.HOVER_BG_COLOR.getArgb());
+			//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE" || RENDERING == "GUI_GRAPHICS_EXTRACTOR" || RENDERING == "GUI_GRAPHICS"
+			graphics.fill(x, top, right, bottom, CoatUtil.HOVER_BG_COLOR.getArgb());
 			//# elif RENDERING == "POSE_STACK"
 			//- fill(graphics, x, top, right, bottom, CoatUtil.HOVER_BG_COLOR.getArgb());
 			//# end
@@ -616,7 +615,7 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		return false;
 	}
 
-	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 12104
 	@Override
 	public Collection<? extends NarratableEntry> getNarratables() {
 		List<NarratableEntry> narratables = new ArrayList<>();
@@ -627,6 +626,7 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 		return narratables;
 	}
 
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.of(
@@ -635,21 +635,60 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 				narrationTrigger
 		);
 	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return hoveredMessage != null || hoveredDescription ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+	//# end
+	//# elif MC_VERSION_NUMBER >= 11700
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+		//- NarrationPriority priority = CoatNarrationUtils.containerNarrationPriority(this);
+		//- if (priority != NarrationPriority.NONE) {
+		//- 	return priority;
+		//- }
 
+		//- return hoveredMessage != null || hoveredDescription ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+	//# end
+
+	//# if MC_VERSION_NUMBER >= 11700
 	@Override
 	public void updateNarration(NarrationElementOutput output) {
 		if (hoveredMessage != null) {
 			output.add(NarratedElementType.TITLE, getMessageNarration(hoveredMessage));
+			return;
 		} else if (hoveredDescription) {
 			output.add(NarratedElementType.HINT, description);
+			return;
 		}
+
+		//# if MC_VERSION_NUMBER <= 12103
+		//- if (nameWidget.isHovered()) {
+		//- 	nameWidgetNarratableEntry.updateNarration(output);
+		//- } else if (inputNarratableEntry.hovered) {
+		//- 	inputNarratableEntry.updateNarration(output);
+		//- } else if (nameWidget.isFocused()) {
+		//- 	nameWidgetNarratableEntry.updateNarration(output);
+		//- } else if (getFocused() == input) {
+		//- 	inputNarratableEntry.updateNarration(output);
+		//- }
+		//# end
 	}
 
 	private class NameWidgetNarratableEntry implements NarratableEntry {
+		//# if MC_VERSION_NUMBER >= 260400
 		@Override
 		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
-			return NarrationPriority.of(nameWidget.isFocused(), nameWidget.isHovered(), narrationTrigger);
+			return nameWidget.narrationPriority(narrationTrigger);
 		}
+		//# else
+		//- @Override
+		//- public NarrationPriority narrationPriority() {
+		//- 	return nameWidget.narrationPriority();
+		//- }
+		//# end
 
 		@Override
 		public void updateNarration(NarrationElementOutput output) {
@@ -664,10 +703,23 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	private class ConfigInputNarratableEntry implements NarratableEntry {
 		private boolean hovered;
 
+		//# if MC_VERSION_NUMBER >= 260400
 		@Override
 		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 			return NarrationPriority.of(getFocused() == input, hovered, narrationTrigger);
 		}
+		//# else
+		//- @Override
+		//- public NarrationPriority narrationPriority() {
+		//- 	if (getFocused() == input) {
+		//- 		return NarrationPriority.FOCUSED;
+		//- 	} else if (hovered) {
+		//- 		return NarrationPriority.HOVERED;
+		//- 	} else {
+		//- 		return NarrationPriority.NONE;
+		//- 	}
+		//- }
+		//# end
 
 		@Override
 		public void updateNarration(NarrationElementOutput output) {

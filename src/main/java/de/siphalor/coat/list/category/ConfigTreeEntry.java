@@ -7,6 +7,7 @@ import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.entry.ConfigContainerCompoundEntry;
 import de.siphalor.coat.screen.ConfigContentWidget;
 import de.siphalor.coat.screen.ConfigScreen;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
 import de.siphalor.coat.util.CoatUtil;
 import de.siphalor.coat.util.TextButtonWidget;
 import lombok.Getter;
@@ -18,6 +19,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 //- import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 import org.jetbrains.annotations.Nullable;
@@ -89,7 +91,11 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		this.temporary = temporary;
 		collapseButton = new TextButtonWidget(x, y, 7, 9, EXPAND_TEXT, button -> setExpanded(!isExpanded()));
 		nameButton = new TextButtonWidget(x, y, 100, 9, name, button -> (CoatUtil.<ConfigScreen>getOpenScreen()).openCategory(this));
+		//# if MC_VERSION_NUMBER >= 11900
 		nameButton.setNarrationMessage(Component.translatable(CATEGORY_NARRATION_TEXT_KEY, name));
+		//# elif MC_VERSION_NUMBER >= 11700
+		//- nameButton.setNarrationMessage(new TranslatableComponent(CATEGORY_NARRATION_TEXT_KEY, name));
+		//# end
 
 		List<ConfigTreeEntry> list = new ArrayList<>();
 		for (ConfigContentWidget subWidget : contentWidget.getSubTrees()) {
@@ -99,7 +105,9 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		}
 		subTrees = list;
 
+		//# if MC_VERSION_NUMBER >= 11700
 		updateCollapseButtonNarrationMessage();
+		//# end
 	}
 
 	/**
@@ -111,13 +119,13 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "POSE_STACK"
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		this.x = x;
 		this.y = y;
@@ -206,22 +214,34 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		} else {
 			collapseButton.setMessage(EXPAND_TEXT);
 		}
+		//# if MC_VERSION_NUMBER >= 11700
 		updateCollapseButtonNarrationMessage();
+		//# end
 	}
 
+	//# if MC_VERSION_NUMBER >= 11700
 	private void updateCollapseButtonNarrationMessage() {
 		if (expanded) {
+			//# if MC_VERSION_NUMBER >= 11900
 			collapseButton.setNarrationMessage(Component.translatable(
+			//# else
+			//- collapseButton.setNarrationMessage(new TranslatableComponent(
+			//# end
 					COLLAPSE_NARRATION_TEXT_KEY,
 					nameButton.getMessage()
 			));
 		} else {
+			//# if MC_VERSION_NUMBER >= 11900
 			collapseButton.setNarrationMessage(Component.translatable(
+			//# else
+			//- collapseButton.setNarrationMessage(new TranslatableComponent(
+			//# end
 					EXPAND_NARRATION_TEXT_KEY,
 					nameButton.getMessage()
 			));
 		}
 	}
+	//# end
 
 	/**
 	 * {@inheritDoc}
@@ -327,8 +347,11 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 		setFocused(null);
 	}
 
+	//# if MC_VERSION_NUMBER >= 12104
 	@Override
-	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+	public NarrationPriority narrationPriority(
+			/*# if MC_VERSION_NUMBER >= 260400 */NarrationTrigger narrationTrigger/*# end */
+	) {
 		return NarrationPriority.NONE;
 	}
 
@@ -349,4 +372,15 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 	public void updateNarration(NarrationElementOutput output) {
 
 	}
+	//# elif MC_VERSION_NUMBER >= 11700
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return CoatNarrationUtils.containerNarrationPriority(this);
+	//- }
+
+	//- @Override
+	//- public void updateNarration(NarrationElementOutput output) {
+	//- 	CoatNarrationUtils.containerUpdateNarration(this, output);
+	//- }
+	//# end
 }

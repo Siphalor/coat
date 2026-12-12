@@ -113,13 +113,13 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		this.hovered = hovered;
 
@@ -218,16 +218,27 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 		return narratables;
 	}
 
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.of(false, hovered, narrationTrigger);
 	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return hovered ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+	//# end
 
 	@Override
 	public void updateNarration(NarrationElementOutput output) {
 		output.add(
 				NarratedElementType.TITLE,
+				//# if MC_VERSION_NUMBER >= 11900
 				Component.translatable(NARRATION_TEXT_KEY, configWidget.getName())
+				//# else
+				//- new TranslatableComponent(NARRATION_TEXT_KEY, configWidget.getName())
+				//# end
 		);
 	}
 	//# end

@@ -11,6 +11,7 @@ import com.google.common.collect.Lists;
 //- import de.siphalor.coat.util.CoatColor;
 //- import de.siphalor.coat.util.CoatColor;
 //- import com.mojang.blaze3d.systems.RenderSystem;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
 import de.siphalor.coat.util.CoatUtil;
 import de.siphalor.coat.util.TickableElement;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -38,9 +39,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 //- import net.minecraft.client.renderer.ShaderProgram;
 //- import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.platform.InputConstants;
-//# if MC_VERSION_NUMBER >= 260400
 import net.minecraft.client.gui.narration.NarrationTrigger;
-//# end
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
@@ -60,6 +59,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+//- import java.util.Optional;
 
 /**
  * This is a reimplementation of {@link net.minecraft.client.gui.components.AbstractSelectionList} to enable variable item heights.
@@ -140,6 +140,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			//- new ResourceLocation("textures/block/blackstone_top.png");
 			//# end
 	private boolean scrolling;
+	private E hoveredEntry;
 
 	/**
 	 * Constructs a new instance. You can ignore this constructor safely under most circumstances.
@@ -320,10 +321,12 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		return getEntryCount() - 1;
 	}
 
+	//# if MC_VERSION_NUMBER >= 11904
 	@Override
 	public ScreenRectangle getRectangle() {
 		return new ScreenRectangle(left, top, width, height);
 	}
+	//# end
 
 	/**
 	 * {@inheritDoc}
@@ -647,9 +650,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		}
 
 		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
-		E hoveredEntry = getEntryAtPosition(graphics.mouseX(), graphics.mouseY());
+		hoveredEntry = getEntryAtPosition(graphics.mouseX(), graphics.mouseY());
 		//# else
-		//- E hoveredEntry = getEntryAtPosition(mouseX, mouseY);
+		//- hoveredEntry = getEntryAtPosition(mouseX, mouseY);
 		//# end
 
 		int rowWidth = getEntryWidth();
@@ -917,6 +920,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		super.setFocused(focused);
 	}
 
+	//# if MC_VERSION_NUMBER >= 11904
 	@Override
 	public ComponentPath nextFocusPath(FocusNavigationEvent navigationEvent) {
 		if (entries.isEmpty()) {
@@ -937,6 +941,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			ScreenDirection direction = arrowNavigation.direction();
 			if (direction.getAxis() == ScreenAxis.VERTICAL) {
 				if (focused == null) {
+					//# if MC_VERSION_NUMBER >= 260100
 					if (arrowNavigation.previousFocus() != null) {
 						if (direction == ScreenDirection.DOWN && arrowNavigation.previousFocus().bottom() > top) {
 							return null;
@@ -944,6 +949,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 							return null;
 						}
 					}
+					//# end
 					if (direction == ScreenDirection.DOWN) {
 						return nextFocusPathFromEntryIndex(0, 1, navigationEvent);
 					} else {
@@ -955,6 +961,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 					return nextFocusPathFromEntryIndex(focusedIndex, inc, navigationEvent);
 				}
 			} else if (focused == null) {
+				//# if MC_VERSION_NUMBER >= 260100
 				if (arrowNavigation.previousFocus() == null) {
 					return nextFocusPathFromEntryIndex(0, 1, navigationEvent);
 				}
@@ -966,6 +973,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 				int center = arrowNavigation.previousFocus().getCenterInAxis(ScreenAxis.VERTICAL) - getEntryAreaTop();
 				int targetIndex = getEntryAtY(center);
 				return nextFocusPathFromEntryIndex(targetIndex, 1, navigationEvent);
+				//# else
+				//- return nextFocusPathFromEntryIndex(0, 1, navigationEvent);
+				//# end
 			}
 			return null;
 		}
@@ -982,6 +992,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		}
 		return null;
 	}
+	//# end
 
 	/**
 	 * Remove an entry
@@ -1022,7 +1033,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		}
 	}
 
-	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 12104
 	@Override
 	public void updateNarration(NarrationElementOutput narrationElementOutput) {
 	}
@@ -1040,8 +1051,13 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 				} else {
 					narratables.add(new NarratableEntry() {
 						@Override
+						//# if MC_VERSION_NUMBER >= 260400
 						public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 							NarrationPriority inner = entryNarratable.narrationPriority(narrationTrigger);
+						//# else
+						//- public NarrationPriority narrationPriority() {
+						//- 	NarrationPriority inner = entryNarratable.narrationPriority();
+						//# end
 							return inner == NarrationPriority.HOVERED ? NarrationPriority.NONE : inner;
 						}
 
@@ -1056,17 +1072,29 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		return narratables;
 	}
 
-	//# if MC_VERSION_NUMBER >= 260400
 	@Override
-	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+	public NarrationPriority narrationPriority(
+			/*# if MC_VERSION_NUMBER >= 260400 */NarrationTrigger narrationTrigger/*# end */
+	) {
 		return NarrationPriority.NONE;
 	}
-	//# else
+	//# elif MC_VERSION_NUMBER >= 11700
 	//- @Override
 	//- public NarrationPriority narrationPriority() {
-	//- 	return NarrationPriority.of(getFocusedNarrationTarget() != null, getHoveredNarrationTarget() != null);
+	//- 	if (hoveredEntry != null) {
+	//- 		return NarrationPriority.HOVERED;
+	//- 	}
+	//- 	return getFocused() != null ? NarrationPriority.FOCUSED : NarrationPriority.NONE;
 	//- }
-	//# end
+
+	//- @Override
+	//- public void updateNarration(NarrationElementOutput narrationElementOutput) {
+	//- 	if (hoveredEntry != null) {
+	//- 		hoveredEntry.updateNarration(narrationElementOutput);
+	//- 	} else if (getFocused() instanceof NarratableEntry) {
+	//- 		((NarratableEntry) getFocused()).updateNarration(narrationElementOutput);
+	//- 	}
+	//- }
 	//# end
 
 	/**
@@ -1231,10 +1259,12 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 					&& mouseX <= entryX + parent.getEntryWidth() && mouseY <= entryY + getHeight();
 		}
 
+		//# if MC_VERSION_NUMBER >= 11904
 		@Override
 		public ScreenRectangle getRectangle() {
 			return new ScreenRectangle(entryX, entryY, parent.getEntryWidth(), getHeight());
 		}
+		//# end
 
 		/**
 		 * The current height of this entry. Height updates should be announced via the parent's {@link EntryContainer#entryHeightChanged(GuiEventListener)}:<br />
@@ -1257,11 +1287,12 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		 * Called when the focus on this element is lost. This can be used to clean up focuses of children.
 		 */
 		public void focusLost() {
-			// TODO: fix mc versions
+			//# if MC_VERSION_NUMBER >= 11904
 			setFocused(false);
+			//# end
 		}
 
-		//# if MC_VERSION_NUMBER >= 11700
+		//# if MC_VERSION_NUMBER >= 12104
 		@Override
 		public Collection<? extends NarratableEntry> getNarratables() {
 			if (this instanceof ContainerEventHandler) {
@@ -1280,7 +1311,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		}
 
 		@Override
-		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		public NarrationPriority narrationPriority(
+				/*# if MC_VERSION_NUMBER >= 260400 */NarrationTrigger narrationTrigger/*# end */
+		) {
 			return NarrationPriority.NONE;
 		}
 
@@ -1288,6 +1321,21 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		public void updateNarration(NarrationElementOutput output) {
 
 		}
+		//# elif MC_VERSION_NUMBER >= 11700
+		//- @Override
+		//- public NarrationPriority narrationPriority() {
+		//- 	if (this instanceof ContainerEventHandler) {
+		//- 		return CoatNarrationUtils.containerNarrationPriority((ContainerEventHandler) this);
+		//- 	}
+		//- 	return NarrationPriority.NONE;
+		//- }
+
+		//- @Override
+		//- public void updateNarration(NarrationElementOutput narrationElementOutput) {
+		//- 	if (this instanceof ContainerEventHandler) {
+		//- 		CoatNarrationUtils.containerUpdateNarration((ContainerEventHandler) this, narrationElementOutput);
+		//- 	}
+		//- }
 		//# end
 	}
 }

@@ -106,11 +106,14 @@ dependencies {
 
 	"modImplementation"(libs.fabric.loader)
 
-	"modTestmodImplementation"(mcLibs.amecs.priorityKeyMappings)
-
-	"modTestmodImplementation"(fabricApi.module("fabric-api-base", mcLibs.versions.fabric.api.get()))
-	"modTestmodImplementation"(fabricApi.module(smcmtk.mcProps.getting("fabric.api.key_mapping_module").get(), mcLibs.versions.fabric.api.get()))
-	"modTestmodImplementation"(fabricApi.module("fabric-resource-loader-v0", mcLibs.versions.fabric.api.get()))
+	"modTestmodImplementation"(mcLibs.amecs.priorityKeyMappings) {
+		exclude(module = "fabric-loader")
+	}
+	listOf("fabric-api-base", smcmtk.mcProps.getting("fabric.api.key_mapping_module").get(), "fabric-resource-loader-v0").forEach {
+		"modTestmodImplementation"(fabricApi.module(it, mcLibs.versions.fabric.api.get()).toString()) {
+			exclude(module = "fabric-loader")
+		}
+	}
 
 	"testmodImplementation"(sourceSets.main.map { it.output })
 }

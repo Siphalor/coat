@@ -8,6 +8,8 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+//- import net.minecraft.network.chat.TextComponent;
+//- import net.minecraft.network.chat.TranslatableComponent;
 
 import java.util.Collection;
 
@@ -42,7 +44,11 @@ public abstract class ConfigContainerEntry extends DynamicEntryListWidget.Entry 
 	}
 
 	protected void updateDisplayMessageNarration(NarrationElementOutput output) {
+		//# if MC_VERSION_NUMBER >= 11900
 		MutableComponent component = Component.empty();
+		//# else
+		//- MutableComponent component = new TextComponent("");
+		//# end
 		for (Message message : getDisplayMessages()) {
 			component.append(getMessageNarration(message));
 		}
@@ -50,11 +56,19 @@ public abstract class ConfigContainerEntry extends DynamicEntryListWidget.Entry 
 	}
 
 	protected MutableComponent getMessageNarration(Message message) {
+		//# if MC_VERSION_NUMBER >= 11900
 		return Component.translatable(
 				MESSAGE_NARRATION_TEXT_KEY,
 				Component.translatable(message.getLevel().getTranslationKey()),
 				message.getText()
 		);
+		//# else
+		//- return new TranslatableComponent(
+		//- 		MESSAGE_NARRATION_TEXT_KEY,
+		//- 		new TranslatableComponent(message.getLevel().getTranslationKey()),
+		//- 		message.getText()
+		//- );
+		//# end
 	}
 	//# end
 }

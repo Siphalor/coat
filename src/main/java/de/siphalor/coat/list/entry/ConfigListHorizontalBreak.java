@@ -26,13 +26,13 @@ public class ConfigListHorizontalBreak extends ConfigContainerEntry {
 		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		//# if MC_VERSION_NUMBER < 12108
 		//- RenderSystem.enableDepthTest();

@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+//- import net.minecraft.network.chat.TextComponent;
 
 /**
  * A button widget that only renders as text.
@@ -27,7 +28,7 @@ public class TextButtonWidget extends Button {
 	//# end
 	@Setter
 	private boolean hoverEffect = true;
-	//# if MC_VERSION_NUMBER >= 11903
+	//# if MC_VERSION_NUMBER >= 11700
 	private Component narrationMessage;
 	//# end
 
@@ -59,7 +60,7 @@ public class TextButtonWidget extends Button {
 		setMessage(message);
 	}
 
-	//# if MC_VERSION_NUMBER >= 11903
+	//# if MC_VERSION_NUMBER >= 11700
 	public void setNarrationMessage(Component narrationMessage) {
 		this.narrationMessage = narrationMessage;
 	}
@@ -67,9 +68,20 @@ public class TextButtonWidget extends Button {
 	@Override
 	protected MutableComponent createNarrationMessage() {
 		if (narrationMessage == null) {
+			//# if MC_VERSION_NUMBER >= 12108
 			return super.createNarrationMessage();
+			//# elif MC_VERSION_NUMBER >= 11903
+			//- // Text is trimmed, but we want to narrate the full message
+			//- return createNarration.createNarrationMessage(() -> wrapDefaultNarrationMessage(originalMessage));
+			//# else
+			//- return wrapDefaultNarrationMessage(originalMessage);
+			//# end
 		}
+		//# if MC_VERSION_NUMBER >= 11900
 		return MutableComponent.create(narrationMessage.getContents());
+		//# else
+		//- return new TextComponent("").append(narrationMessage);
+		//# end
 	}
 	//# end
 

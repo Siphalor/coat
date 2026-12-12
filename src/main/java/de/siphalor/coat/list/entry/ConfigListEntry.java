@@ -7,6 +7,7 @@ import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.input.ConfigInput;
 import de.siphalor.coat.list.complex.ConfigListWidget;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
 import de.siphalor.coat.util.CoatUtil;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,9 +19,11 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 //- import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationTrigger;
+//- import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.Identifier;
+//- import net.minecraft.network.chat.TranslatableComponent;
 //- import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -79,13 +82,13 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
 	//# end
 		this.hovered = hovered;
 
@@ -167,7 +170,7 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 		return ImmutableList.of(input, deleteWidget);
 	}
 
-	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 12104
 	@Override
 	public Collection<? extends NarratableEntry> getNarratables() {
 		List<NarratableEntry> narratables = new ArrayList<>();
@@ -177,9 +180,33 @@ public class ConfigListEntry<V> extends ConfigContainerCompoundEntry {
 		return narratables;
 	}
 
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.of(false, hovered, narrationTrigger);
 	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	return hovered ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+	//# end
+	//# elif MC_VERSION_NUMBER >= 11700
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+		//- NarrationPriority priority = CoatNarrationUtils.containerNarrationPriority(this);
+		//- if (priority != NarrationPriority.NONE) {
+		//- 	return priority;
+		//- }
+		//- return hovered ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- }
+
+	//- @Override
+	//- public void updateNarration(NarrationElementOutput output) {
+		//- if (CoatNarrationUtils.containerUpdateNarration(this, output)) {
+		//- 	return;
+		//- }
+		//- super.updateNarration(output);
+	//- }
 	//# end
 }

@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
+//- import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 
 import java.util.Arrays;
-import java.util.Collection;
+//- import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -63,10 +63,12 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 				.orElse(DEFAULT_WIDTH) + 2 * BUTTON_PADDING;
 	}
 
+	//# if MC_VERSION_NUMBER >= 11904
 	@Override
 	public ScreenRectangle getRectangle() {
 		return button.getRectangle();
 	}
+	//# end
 
 	@Override
 	public int getHeight() {
@@ -224,15 +226,27 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 
 
 	//# if MC_VERSION_NUMBER >= 11700
+	//# if MC_VERSION_NUMBER >= 260400
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.of(isFocused(), button.isHovered(), narrationTrigger);
 	}
-
-	@Override
-	public Collection<? extends NarratableEntry> getNarratables() {
-		return Collections.singletonList(button);
-	}
+	//# else
+	//- @Override
+	//- public NarrationPriority narrationPriority() {
+	//- 	//# if MC_VERSION_NUMBER >= 11904
+	//- 	if (isFocused()) {
+	//- 	//# else
+	//- 	if (getFocused() != null) {
+	//- 	//# end
+	//- 		return NarrationPriority.FOCUSED;
+	//- 	} else if (!button.isHovered()) {
+	//- 		return NarrationPriority.HOVERED;
+	//- 	} else {
+	//- 		return NarrationPriority.NONE;
+	//- 	}
+	//- }
+	//# end
 
 	@Override
 	public void updateNarration(NarrationElementOutput output) {

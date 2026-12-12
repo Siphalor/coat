@@ -1,6 +1,7 @@
 package de.siphalor.coat.list.entry;
 
 //- import de.siphalor.coat.input.ConfigInput;
+//- import de.siphalor.coat.input.ConfigInput;
 import de.siphalor.coat.list.EntryContainer;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -45,10 +46,15 @@ public abstract class ConfigContainerCompoundEntry extends ConfigContainerEntry 
 	public void setFocused(GuiEventListener focused) {
 		if (this.focused instanceof ContainerEventHandler) {
 			((ContainerEventHandler) this.focused).setFocused(null);
+		//# if MC_VERSION_NUMBER >= 11904
 		} else if (this.focused instanceof GuiEventListener) {
 			// explicit cast is required on lower MC versions
 			//noinspection RedundantCast
 			((GuiEventListener) this.focused).setFocused(false);
+		//# else
+		//- } else if (this.focused instanceof ConfigInput<?>) {
+		//- 	((ConfigInput<?>) this.focused).setFocused(false);
+		//# end
 		}
 		this.focused = focused;
 	}

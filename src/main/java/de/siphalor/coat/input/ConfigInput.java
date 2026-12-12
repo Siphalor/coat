@@ -2,6 +2,7 @@ package de.siphalor.coat.input;
 
 //- import com.mojang.blaze3d.vertex.PoseStack;
 //- import com.mojang.blaze3d.vertex.PoseStack;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
 //- import net.minecraft.client.gui.GuiGraphics;
 import de.siphalor.coat.Coat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
+//- import net.minecraft.network.chat.TranslatableComponent;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -130,6 +132,7 @@ public interface ConfigInput<V>
 		//# end
 	);
 
+	//# if MC_VERSION_NUMBER >= 12104
 	@Override
 	default Collection<? extends NarratableEntry> getNarratables() {
 		if (this instanceof ContainerEventHandler) {
@@ -145,18 +148,35 @@ public interface ConfigInput<V>
 		}
 		return Collections.singletonList(this);
 	}
+	//# end
 
+	//# if MC_VERSION_NUMBER >= 11700
 	@Override
-	default NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+	default NarrationPriority narrationPriority(
+			/*# if MC_VERSION_NUMBER >= 260400 */NarrationTrigger narrationTrigger/*# end */
+	) {
 		return NarrationPriority.NONE;
 	}
 
 	@Override
 	default void updateNarration(NarrationElementOutput output) {
+		//# if MC_VERSION_NUMBER <= 12103
+		//- if (this instanceof ContainerEventHandler) {
+		//- 	if (CoatNarrationUtils.containerUpdateNarration((ContainerEventHandler) this, output)) {
+		//- 		return;
+		//- 	}
+		//- }
+		//# end
+
 		String valueText = getValue() == null ? "empty" : getValue().toString();
 		output.add(
 				NarratedElementType.TITLE,
+				//# if MC_VERSION_NUMBER >= 11900
 				Component.translatable(Coat.MOD_ID + ".config.input.narration.fallback", valueText)
+				//# else
+				//- new TranslatableComponent(Coat.MOD_ID + ".config.input.narration.fallback", valueText)
+				//# end
 		);
 	}
+	//# end
 }
