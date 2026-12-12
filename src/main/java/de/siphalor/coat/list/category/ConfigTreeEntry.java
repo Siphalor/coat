@@ -41,6 +41,7 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 	private static final String EXPAND_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.expand.narration";
 	private static final String COLLAPSE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.collapse.narration";
 	private static final String CATEGORY_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.narration";
+	private static final String CATEGORY_OPEN_NARRATION_TEXT_KEY = Coat.MOD_ID + ".tree.narration.open";
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component EXPAND_TEXT = Component.translatable(EXPAND_TEXT_KEY);
 	private static final Component COLLAPSE_TEXT = Component.translatable(COLLAPSE_TEXT_KEY);
@@ -189,10 +190,24 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 				nameButton.setMessage(
 						nameButton.getOriginalMessage().copy().withStyle(style -> nameButton.getOriginalMessage().getStyle().withItalic(true))
 				);
+				nameButton.setNarrationMessage(
+						//# if MC_VERSION_NUMBER >= 11900
+						Component.translatable(CATEGORY_OPEN_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
+						//# else
+						//- new TranslatableComponent(CATEGORY_OPEN_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
+						//# end
+				);
 				setExpanded(true);
 			} else {
 				nameButton.setMessage(
 						nameButton.getOriginalMessage().copy().withStyle(style -> nameButton.getOriginalMessage().getStyle().withItalic(false))
+				);
+				nameButton.setNarrationMessage(
+						//# if MC_VERSION_NUMBER >= 11900
+						Component.translatable(CATEGORY_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
+						//# else
+						//- new TranslatableComponent(CATEGORY_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
+						//# end
 				);
 			}
 		}

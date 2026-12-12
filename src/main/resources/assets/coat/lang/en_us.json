@@ -27,6 +27,7 @@
 	"coat.message.level.error": "Error",
 
 	"coat.tree.narration": "%s. Config category. Activate to open.",
+	"coat.tree.narration.open": "%s. Config category. Currently open.",
 	"coat.tree.expand": "+",
 	"coat.tree.expand.narration": "Expand %s. Activate to reveal sub-categories.",
 	"coat.tree.collapse": "-",
