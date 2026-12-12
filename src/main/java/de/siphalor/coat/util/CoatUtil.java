@@ -120,7 +120,7 @@ public class CoatUtil {
 			//# end
 					.acceptScrolling(
 							// This is pretty hacky, but probably the simplest way to keep the method signature relatively stable
-									text.plainCopy().withColor(color.getArgb()),
+									text.plainCopy().withColor(color.getArgb()).withStyle(text.getStyle()),
 									rect.left(),
 									rect.left(),
 									rect.right(),
