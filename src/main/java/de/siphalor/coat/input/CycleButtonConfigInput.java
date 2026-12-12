@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 
@@ -60,6 +61,11 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 				.mapToInt(value -> font.width(enumeratedMaterial.asText(value)))
 				.max()
 				.orElse(DEFAULT_WIDTH) + 2 * BUTTON_PADDING;
+	}
+
+	@Override
+	public ScreenRectangle getRectangle() {
+		return button.getRectangle();
 	}
 
 	@Override

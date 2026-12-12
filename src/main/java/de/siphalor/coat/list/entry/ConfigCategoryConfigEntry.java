@@ -51,8 +51,8 @@ import java.util.stream.Collectors;
 public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry implements InputChangeListener<V> {
 	private static final String DEFAULT_TEXT_KEY = Coat.MOD_ID + ".default";
 	private static final String DEFAULT_HOVER_TEXT_KEY = Coat.MOD_ID + ".default.hover";
-	private static final String EXPAND_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.details.expand.narration";
-	private static final String COLLAPSE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.details.collapse.narration";
+	private static final String EXPAND_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.name.expand.narration";
+	private static final String COLLAPSE_NARRATION_TEXT_KEY = Coat.MOD_ID + ".entry.name.collapse.narration";
 	//# if MC_VERSION_NUMBER >= 11900
 	private static final Component DEFAULT_TEXT = Component.translatable(DEFAULT_TEXT_KEY);
 	private static final Component DEFAULT_HOVER_TEXT = Component.translatable(DEFAULT_HOVER_TEXT_KEY);
@@ -241,10 +241,14 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 
 	//# if MC_VERSION_NUMBER >= 11903
 	private void updateNameNarration() {
-		nameWidget.setNarrationMessage(Component.translatable(
-				expanded ? COLLAPSE_NARRATION_TEXT_KEY : EXPAND_NARRATION_TEXT_KEY,
-				nameWidget.getMessage()
-		));
+		if (isExpansionEmpty) {
+			nameWidget.setNarrationMessage(nameWidget.getMessage());
+		} else {
+			nameWidget.setNarrationMessage(Component.translatable(
+					expanded ? COLLAPSE_NARRATION_TEXT_KEY : EXPAND_NARRATION_TEXT_KEY,
+					nameWidget.getMessage()
+			));
+		}
 	}
 	//# end
 
@@ -270,14 +274,19 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	@Override
 	//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered) {
+		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
+
 		int mouseX = graphics.mouseX();
 		int mouseY = graphics.mouseY();
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# end
 		int inputHeight = input.getHeight();
 		int messageHeight = Math.max(20, inputHeight);

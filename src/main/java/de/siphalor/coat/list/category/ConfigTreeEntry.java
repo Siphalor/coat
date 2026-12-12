@@ -17,7 +17,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
+//- import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
 import org.jetbrains.annotations.Nullable;
@@ -108,12 +108,16 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 	@Override
 	//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered) {
+		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# elif RENDERING == "POSE_STACK"
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# end
 		this.x = x;
 		this.y = y;
@@ -230,18 +234,6 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 			return getBaseHeight();
 		}
 	}
-
-	//# if MC_VERSION_NUMBER >= 12108
-	@Override
-	public boolean isMouseOver(double mouseX, double mouseY) {
-		return mouseX >= x && mouseY >= y && mouseX <= x + getEntryWidth() && mouseY <= y + getHeight();
-	}
-
-	@Override
-	public ScreenRectangle getRectangle() {
-		return new ScreenRectangle(x, y, getEntryWidth(), getHeight());
-	}
-	//# end
 
 	/**
 	 * Gets the height of the unexpanded part of the entry.

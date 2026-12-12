@@ -56,6 +56,7 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 	//# else
 	//- private Component nameText;
 	//# end
+	private boolean hovered;
 
 	/**
 	 * Constructs a new link entry.
@@ -109,13 +110,18 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 	@Override
 	//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered) {
+		super.render(graphics, x, y, entryWidth, entryHeight, hovered);
 	//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
 	//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# elif RENDERING == "GUI_GRAPHICS"
 	//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# else
 	//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	//- 	super.render(graphics, x, y, entryWidth, entryHeight, hovered, tickDelta);
 	//# end
+		this.hovered = hovered;
 
 		//# if MC_VERSION_NUMBER >= 12103
 		CoatUtil.drawInsetGradientTexture(
@@ -214,7 +220,7 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 
 	@Override
 	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
-		return NarrationPriority.NONE;
+		return NarrationPriority.of(false, hovered, narrationTrigger);
 	}
 
 	@Override

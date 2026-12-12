@@ -23,6 +23,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.GuiGraphics;
 //- import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Renderable;
@@ -40,6 +41,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 //# if MC_VERSION_NUMBER >= 260400
 import net.minecraft.client.gui.narration.NarrationTrigger;
 //# end
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.gui.navigation.ScreenAxis;
+import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
@@ -315,6 +320,11 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		return getEntryCount() - 1;
 	}
 
+	@Override
+	public ScreenRectangle getRectangle() {
+		return new ScreenRectangle(left, top, width, height);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -327,6 +337,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			bottom += entries.get(i).getHeight();
 			entries.bottoms.set(i, bottom);
 		}
+		setScrollYOffset(scrollYOffset);
 	}
 
 	/**
@@ -350,7 +361,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		width = newWidth;
 		right = left + newWidth;
 
+		int entryLeft = getEntryLeft();
 		for (Entry entry : entries) {
+			entry.entryX = entryLeft;
 			entry.widthChanged(getEntryWidth());
 		}
 	}
@@ -396,7 +409,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 	 * @return The absolute bottom of the scroll space
 	 */
 	protected int getMaxPosition() {
-		return getMaxEntryPosition() + BOTTOM_PADDING;
+		return TOP_PADDING + getMaxEntryPosition() + BOTTOM_PADDING;
 	}
 
 	@Override
@@ -552,12 +565,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		int scrollbarLeft = this.getScrollbarPositionX();
 		int scrollbarRight = scrollbarLeft + SCROLLBAR_WIDTH;
 
-		int handleHeight = (int) ((float) (this.height * this.height) / (float) this.getMaxPosition());
-		//# if MC_VERSION_NUMBER >= 260400
-		handleHeight = Math.clamp(handleHeight, 32, this.height - 8);
-		//# else
-		//- handleHeight = Mth.clamp(handleHeight, 32, this.height - 8);
-		//# end
+		int handleHeight = getScrollHandleHeight();
 		int scrollableRange = this.height - handleHeight;
 		int handleTop = (int) this.getScrollYOffset() * scrollableRange / maxScroll + this.top;
 		if (handleTop < this.top) {
@@ -690,24 +698,16 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 	public void ensureVisible(E entry) {
 		int index = entries.indexOf(entry);
 		int entryBottom = entries.bottoms.getInt(index);
-		if (getEntryAreaTop() + entryBottom > bottom) {
-			setScrollYOffset(entryBottom - height);
+		int entryAreaTop = getEntryAreaTop();
+		if (entryAreaTop + entryBottom > bottom) {
+			setScrollYOffset(TOP_PADDING + BOTTOM_PADDING + entryBottom - height);
 		}
 
 		int entryTop = index == 0 ? 0 : entries.bottoms.getInt(index - 1);
 
-		if (getEntryAreaTop() + entryTop < top) {
+		if (entryAreaTop + entryTop < top) {
 			setScrollYOffset(entryTop);
 		}
-	}
-
-	/**
-	 * Scrolls by the given amount.
-	 *
-	 * @param amount The amount to scroll by
-	 */
-	private void scroll(int amount) {
-		this.setScrollYOffset(this.getScrollYOffset() + amount);
 	}
 
 	/**
@@ -729,7 +729,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 	 * @return The highest allowed offset for scrolling
 	 */
 	public int getMaxScroll() {
-		return Math.max(0, this.getMaxPosition() - height + TOP_PADDING);
+		return Math.max(0, this.getMaxPosition() - height);
 	}
 
 	protected void updateScrollingState(double mouseX, double mouseY, int button) {
@@ -816,25 +816,32 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			} else if (mouseY > (double) this.bottom) {
 				this.setScrollYOffset(this.getMaxScroll());
 			} else {
-				double d = Math.max(1, this.getMaxScroll());
-				int i = this.bottom - this.top;
-				//# if MC_VERSION_NUMBER >= 260400
-				int j = Math.clamp(
-				//# else
-				//- int j = Mth.clamp(
-				//# end
-						(int) ((float) (i * i) / (float) this.getMaxPosition()),
-						32,
-						i - 8
-				);
-				double e = Math.max(1.0D, d / (double) (i - j));
-				this.setScrollYOffset(this.getScrollYOffset() + deltaY * e);
+				double scrollRatio = getScrollRatio();
+				this.setScrollYOffset(this.getScrollYOffset() + deltaY * scrollRatio);
 			}
 
 			return true;
 		} else {
 			return false;
 		}
+	}
+
+	private double getScrollRatio() {
+		double maxScroll = Math.max(1, this.getMaxScroll());
+		double scrollableRange = this.height - getScrollHandleHeight();
+		return Math.max(1, maxScroll / scrollableRange);
+	}
+
+	private int getScrollHandleHeight() {
+		//# if MC_VERSION_NUMBER >= 260400
+		return Math.clamp(
+		//# else
+		//- return Mth.clamp(
+		//# end
+				(int) ((float) (this.height * this.height) / (float) this.getMaxPosition()),
+				32,
+				this.height - 8
+		);
 	}
 
 	@Override
@@ -910,6 +917,72 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		super.setFocused(focused);
 	}
 
+	@Override
+	public ComponentPath nextFocusPath(FocusNavigationEvent navigationEvent) {
+		if (entries.isEmpty()) {
+			return null;
+		}
+
+		//noinspection unchecked
+		E focused = getFocused() instanceof Entry ? ((E) getFocused()) : null;
+		if (focused != null) {
+			ComponentPath innerPath = focused.nextFocusPath(navigationEvent);
+			if (innerPath != null) {
+				return ComponentPath.path(this, innerPath);
+			}
+		}
+
+		if (navigationEvent instanceof FocusNavigationEvent.ArrowNavigation) {
+			FocusNavigationEvent.ArrowNavigation arrowNavigation = (FocusNavigationEvent.ArrowNavigation) navigationEvent;
+			ScreenDirection direction = arrowNavigation.direction();
+			if (direction.getAxis() == ScreenAxis.VERTICAL) {
+				if (focused == null) {
+					if (arrowNavigation.previousFocus() != null) {
+						if (direction == ScreenDirection.DOWN && arrowNavigation.previousFocus().bottom() > top) {
+							return null;
+						} else if (direction == ScreenDirection.UP && arrowNavigation.previousFocus().top() < bottom) {
+							return null;
+						}
+					}
+					if (direction == ScreenDirection.DOWN) {
+						return nextFocusPathFromEntryIndex(0, 1, navigationEvent);
+					} else {
+						return nextFocusPathFromEntryIndex(entries.size() - 1, -1, navigationEvent);
+					}
+				} else {
+					int focusedIndex = entries.indexOf(focused);
+					int inc = direction.isPositive() ? 1 : -1;
+					return nextFocusPathFromEntryIndex(focusedIndex, inc, navigationEvent);
+				}
+			} else if (focused == null) {
+				if (arrowNavigation.previousFocus() == null) {
+					return nextFocusPathFromEntryIndex(0, 1, navigationEvent);
+				}
+				if (direction == ScreenDirection.RIGHT && arrowNavigation.previousFocus().right() > left) {
+					return null;
+				} else if (direction == ScreenDirection.LEFT && arrowNavigation.previousFocus().left() < right) {
+					return null;
+				}
+				int center = arrowNavigation.previousFocus().getCenterInAxis(ScreenAxis.VERTICAL) - getEntryAreaTop();
+				int targetIndex = getEntryAtY(center);
+				return nextFocusPathFromEntryIndex(targetIndex, 1, navigationEvent);
+			}
+			return null;
+		}
+
+		return super.nextFocusPath(navigationEvent);
+	}
+
+	private ComponentPath nextFocusPathFromEntryIndex(int index, int inc, FocusNavigationEvent navigationEvent) {
+		for (int i = index + inc; i >= 0 && i < entries.size(); i += inc) {
+			ComponentPath innerPath = entries.get(i).nextFocusPath(navigationEvent);
+			if (innerPath != null) {
+				return ComponentPath.path(this, innerPath);
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * Remove an entry
 	 *
@@ -952,7 +1025,6 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 	//# if MC_VERSION_NUMBER >= 11700
 	@Override
 	public void updateNarration(NarrationElementOutput narrationElementOutput) {
-		// TODO: narrations
 	}
 
 	@Override
@@ -1117,6 +1189,9 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 			, NarratableEntry
 			//# end
 	{
+		private int entryX;
+		private int entryY;
+
 		/**
 		 * The parent element.
 		 */
@@ -1138,14 +1213,28 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		 * @param hovered     whether the mouse is hovering over the entry
 		 */
 		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
-		public abstract void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered);
+		public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, boolean hovered) {
 		//# elif RENDERING == "GUI_GRAPHICS_EXTRACTOR"
-		//- public abstract void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta);
+		//- public void render(GuiGraphicsExtractor graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 		//# elif RENDERING == "GUI_GRAPHICS"
-		//- public abstract void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta);
+		//- public void render(GuiGraphics graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 		//# elif RENDERING == "POSE_STACK"
-		//- public abstract void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta);
+		//- public void render(PoseStack graphics, int x, int y, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 		//# end
+			entryX = x;
+			entryY = y;
+		}
+
+		@Override
+		public boolean isMouseOver(double mouseX, double mouseY) {
+			return mouseX >= entryX && mouseY >= entryY
+					&& mouseX <= entryX + parent.getEntryWidth() && mouseY <= entryY + getHeight();
+		}
+
+		@Override
+		public ScreenRectangle getRectangle() {
+			return new ScreenRectangle(entryX, entryY, parent.getEntryWidth(), getHeight());
+		}
 
 		/**
 		 * The current height of this entry. Height updates should be announced via the parent's {@link EntryContainer#entryHeightChanged(GuiEventListener)}:<br />
@@ -1187,7 +1276,7 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 					return narratables;
 				}
 			}
-			return Collections.emptyList();
+			return Collections.singletonList(this);
 		}
 
 		@Override

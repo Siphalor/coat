@@ -10,8 +10,8 @@
 	"coat.default": "Default",
 	"coat.default.hover": "Reset to:",
 	"coat.entry.message.narration": "%s: %s",
-	"coat.entry.details.expand.narration": "Show details for %s",
-	"coat.entry.details.collapse.narration": "Hide details for %s",
+	"coat.entry.name.expand.narration": "%s. Activate to show details.",
+	"coat.entry.name.collapse.narration": "%s. Activate to hide details.",
 
 	"coat.entry.link.narration": "Sub category %s",
 	"coat.entry.link.open": "Open",
