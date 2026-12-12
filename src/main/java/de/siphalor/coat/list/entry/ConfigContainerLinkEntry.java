@@ -127,7 +127,7 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 		CoatUtil.drawInsetGradientTexture(
 				graphics,
 				configWidget.getBackground(),
-				x, y, x + entryWidth, y + entryHeight, 32,
+				x, y, x + entryWidth, y + entryHeight, 32, -y,
 				BACKGROUND_OUTER_COLOR, BACKGROUND_INNER_COLOR
 		);
 		//# else

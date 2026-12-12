@@ -540,6 +540,7 @@ public class CoatUtil {
 			int right,
 			int bottom,
 			int textureScale,
+			int textureYOffset,
 			CoatColor outerColor,
 			CoatColor innerColor
 	) {
@@ -568,32 +569,44 @@ public class CoatUtil {
 				//# end
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, topLeft, textureScale, outerColor, outerColor, innerColor, outerColor
+				graphics, textureSetup, topLeft, textureScale, textureYOffset, outerColor, outerColor, innerColor, outerColor
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, topMiddle, textureScale, outerColor, outerColor, innerColor, innerColor
+				graphics, textureSetup, topMiddle, textureScale, textureYOffset, outerColor, outerColor, innerColor, innerColor
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, topRight, textureScale, outerColor, outerColor, outerColor, innerColor
+				graphics, textureSetup, topRight, textureScale, textureYOffset, outerColor, outerColor, outerColor, innerColor
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, bottomLeft, textureScale, outerColor, innerColor, outerColor, outerColor
+				graphics, textureSetup, bottomLeft, textureScale, textureYOffset, outerColor, innerColor, outerColor, outerColor
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, bottomMiddle, textureScale, innerColor, innerColor, outerColor, outerColor
+				graphics, textureSetup, bottomMiddle, textureScale, textureYOffset, innerColor, innerColor, outerColor, outerColor
 		);
 		submitIndividuallyColoredBlitRectable(
-				graphics, textureSetup, bottomRight, textureScale, innerColor, outerColor, outerColor, outerColor
+				graphics, textureSetup, bottomRight, textureScale, textureYOffset, innerColor, outerColor, outerColor, outerColor
 		);
 		//# else
 		//- graphics.drawSpecial(bufferSource -> {
 		//- 	VertexConsumer consumer = bufferSource.getBuffer(RenderType.guiTextured(texture));
-		//- 	appendTintedTexturedRect(consumer, topLeft, textureScale, outerColor, outerColor, innerColor, outerColor);
-		//- 	appendTintedTexturedRect(consumer, topMiddle, textureScale, outerColor, outerColor, innerColor, innerColor);
-		//- 	appendTintedTexturedRect(consumer, topRight, textureScale, outerColor, outerColor, outerColor, innerColor);
-		//- 	appendTintedTexturedRect(consumer, bottomLeft, textureScale, outerColor, innerColor, outerColor, outerColor);
-		//- 	appendTintedTexturedRect(consumer, bottomMiddle, textureScale, innerColor, innerColor, outerColor, outerColor);
-		//- 	appendTintedTexturedRect(consumer, bottomRight, textureScale, innerColor, outerColor, outerColor, outerColor);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, topLeft, textureScale, textureYOffset, outerColor, outerColor, innerColor, outerColor
+		//- 	);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, topMiddle, textureScale, textureYOffset, outerColor, outerColor, innerColor, innerColor
+		//- 	);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, topRight, textureScale, textureYOffset, outerColor, outerColor, outerColor, innerColor
+		//- 	);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, bottomLeft, textureScale, textureYOffset, outerColor, innerColor, outerColor, outerColor
+		//- 	);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, bottomMiddle, textureScale, textureYOffset, innerColor, innerColor, outerColor, outerColor
+		//- 	);
+		//- 	appendTintedTexturedRect(
+		//- 			consumer, bottomRight, textureScale, textureYOffset, innerColor, outerColor, outerColor, outerColor
+		//- 	);
 		//- });
 		//# end
 	}
@@ -671,6 +684,7 @@ public class CoatUtil {
 			TextureSetup textureSetup,
 			ScreenRectangle rect,
 			float textureScale,
+			int textureYOffset,
 			CoatColor topLeftColor,
 			CoatColor topRightColor,
 			CoatColor bottomRightColor,
@@ -686,7 +700,7 @@ public class CoatUtil {
 				textureSetup,
 				new Matrix3x2f(graphics.pose()),
 				rect,
-				asVector4f(rect).div(textureScale),
+				asVector4f(rect).add(0F, textureYOffset, 0F, textureYOffset).div(textureScale),
 				topLeftColor.getArgb(),
 				topRightColor.getArgb(),
 				bottomRightColor.getArgb(),
@@ -703,15 +717,16 @@ public class CoatUtil {
 	//- 		VertexConsumer vc,
 	//- 		ScreenRectangle rect,
 	//- 		float textureScale,
+	//- 		int textureYOffset,
 	//- 		CoatColor topLeftColor,
 	//- 		CoatColor topRightColor,
 	//- 		CoatColor bottomRightColor,
 	//- 		CoatColor bottomLeftColor
 	//- ) {
-	//- 	vc.addVertex(rect.left(), rect.top(), 0).setUv(rect.left() / textureScale, rect.top() / textureScale).setColor(topLeftColor.getArgb());
-	//- 	vc.addVertex(rect.left(), rect.bottom(), 0).setUv(rect.left() / textureScale, rect.bottom() / textureScale).setColor(bottomLeftColor.getArgb());
-	//- 	vc.addVertex(rect.right(), rect.bottom(), 0).setUv(rect.right() / textureScale, rect.bottom() / textureScale).setColor(bottomRightColor.getArgb());
-	//- 	vc.addVertex(rect.right(), rect.top(), 0).setUv(rect.right() / textureScale, rect.top() / textureScale).setColor(topRightColor.getArgb());
+	//- 	vc.addVertex(rect.left(), rect.top(), 0).setUv(rect.left() / textureScale, (rect.top() + textureYOffset) / textureScale).setColor(topLeftColor.getArgb());
+	//- 	vc.addVertex(rect.left(), rect.bottom(), 0).setUv(rect.left() / textureScale, (rect.bottom() + textureYOffset) / textureScale).setColor(bottomLeftColor.getArgb());
+	//- 	vc.addVertex(rect.right(), rect.bottom(), 0).setUv(rect.right() / textureScale, (rect.bottom() + textureYOffset) / textureScale).setColor(bottomRightColor.getArgb());
+	//- 	vc.addVertex(rect.right(), rect.top(), 0).setUv(rect.right() / textureScale, (rect.top() + textureYOffset) / textureScale).setColor(topRightColor.getArgb());
 	//- }
 	//# else
 	//- private static <V extends VertexConsumer> V withColor(V vertexConsumer, CoatColor color) {
