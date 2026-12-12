@@ -156,6 +156,9 @@ public class ConfigContainerLinkEntry extends ConfigContainerCompoundEntry
 				configWidget.getName(),
 				new ScreenRectangle(nameX, nameY, nameWidth, 10),
 				CoatUtil.TEXT_COLOR
+				//# if RENDERING != "GUI_GRAPHICS_EXTRACTOR_PURE"
+				//- , mouseX, mouseY
+				//# end
 		);
 		//# else
 		//- //# if RENDERING == "GUI_GRAPHICS"

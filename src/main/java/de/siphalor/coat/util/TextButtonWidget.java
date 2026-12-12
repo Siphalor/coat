@@ -117,6 +117,9 @@ public class TextButtonWidget extends Button {
 				getMessage(),
 				new ScreenRectangle(x, textY, width, 11),
 				color
+				//# if RENDERING != "GUI_GRAPHICS_EXTRACTOR_PURE"
+				//- , mouseX, mouseY
+				//# end
 		);
 		//# else
 		//- graphics.drawString(font, getMessage(), x, textY, color.getArgb());

@@ -143,7 +143,16 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 				entryWidth - jumpButton.getWidth() - CoatUtil.DOUBLE_MARGIN - CoatUtil.MARGIN,
 				entryHeight - 12
 		);
-		CoatUtil.drawLeftAlignedText(graphics, font, message.getText(), nameRect, CoatUtil.TEXT_COLOR);
+		CoatUtil.drawLeftAlignedText(
+				graphics,
+				font,
+				message.getText(),
+				nameRect,
+				CoatUtil.TEXT_COLOR
+				//# if RENDERING != "GUI_GRAPHICS_EXTRACTOR_PURE"
+				//- , mouseX, mouseY
+				//# end
+		);
 		//# elif RENDERING == "GUI_GRAPHICS"
 		//- graphics.drawString(font, text, x + CoatUtil.MARGIN, y + 6, CoatUtil.TEXT_COLOR.getArgb(), false);
 		//# elif RENDERING == "POSE_STACK"

@@ -103,7 +103,14 @@ public class CoatUtil {
 			Component text,
 			ScreenRectangle rect,
 			CoatColor color
+			//# if RENDERING != "GUI_GRAPHICS_EXTRACTOR_PURE"
+			//- , int mouseX, int mouseY
+			//# end
  	) {
+		//# if RENDERING == "GUI_GRAPHICS_EXTRACTOR_PURE"
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		//# end
 		int textWidth = font.width(text);
 		if (textWidth <= rect.width()) {
 			//# if MC_VERSION_NUMBER >= 260100
@@ -128,6 +135,9 @@ public class CoatUtil {
 									rect.top() - 2,
 									rect.bottom() - 2
 							);
+			if (rect.containsPoint(mouseX, mouseY)) {
+				graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
+			}
 			//# else
 			//- AbstractWidget.renderScrollingString(
 			//- 		graphics,
