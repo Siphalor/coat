@@ -351,6 +351,7 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 			}
 		}
 
+		hoveredDescription = false;
 		if (isExpanded()) {
 			for (Message message : messages) {
 				if (message.getLevel().getSeverity() < Message.Level.DISPLAY_THRESHOLD) {
@@ -372,8 +373,6 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 			//# else
 			//- descriptionMultiline.renderLeftAlignedNoShadow(graphics, msgX, curY, 9, CoatUtil.SECONDARY_TEXT_COLOR.getArgb());
 			//# end
-		} else {
-			hoveredDescription = false;
 		}
 	}
 
