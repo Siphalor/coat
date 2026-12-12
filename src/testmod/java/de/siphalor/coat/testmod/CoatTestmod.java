@@ -12,10 +12,15 @@ import de.siphalor.coat.list.complex.ConfigListWidget;
 import de.siphalor.coat.list.entry.*;
 import de.siphalor.coat.screen.ConfigScreen;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedList;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 //- import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import org.apache.commons.lang3.StringUtils;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -24,11 +29,6 @@ import net.minecraft.network.chat.MutableComponent;
 //- import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
-import org.apache.commons.lang3.StringUtils;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedList;
 
 public class CoatTestmod implements ClientModInitializer {
 	private static final String MOD_ID = "coat_testmod";

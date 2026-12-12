@@ -1,9 +1,14 @@
 package de.siphalor.coat.input;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.util.CoatUtil;
 import de.siphalor.coat.util.EnumeratedMaterial;
+import java.util.Arrays;
+//- import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
@@ -17,11 +22,6 @@ import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.Arrays;
-//- import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler implements ConfigInput<T> {
 	private static final String NULL_TEXT_KEY = Coat.MOD_ID + ".input.enumerated.null";

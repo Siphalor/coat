@@ -4,14 +4,14 @@ import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.DynamicEntryListWidget;
 //- import de.siphalor.coat.list.complex.ConfigCategoryWidget;
+import java.util.Collection;
+
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 //- import net.minecraft.network.chat.TextComponent;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.Collection;
 
 /**
  * An entry in a {@link ConfigCategoryWidget}.

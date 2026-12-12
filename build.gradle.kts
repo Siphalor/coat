@@ -152,6 +152,11 @@ fun registerJcyoTask(name: String, input: String): TaskProvider<JcyoTask> {
 				.map { it.key.substring("preprocessor.".length) to it.value}
 				.toMap()
 		}
+		importOrder = listOf(
+			"",
+			"com.mojang|net.minecraft",
+			"\\#",
+		)
 	}
 }
 

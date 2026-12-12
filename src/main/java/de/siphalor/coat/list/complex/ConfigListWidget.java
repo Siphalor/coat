@@ -1,6 +1,5 @@
 package de.siphalor.coat.list.complex;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.ConfigEntryHandler;
 import de.siphalor.coat.handler.Message;
@@ -9,6 +8,14 @@ import de.siphalor.coat.list.category.ConfigTreeEntry;
 import de.siphalor.coat.list.entry.ConfigListEntry;
 import de.siphalor.coat.screen.ConfigContentWidget;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.jetbrains.annotations.Nullable;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,13 +27,6 @@ import net.minecraft.network.chat.MutableComponent;
 //- import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class ConfigListWidget<V> extends DynamicEntryListWidget<ConfigListEntry<V>> implements ConfigContentWidget {
 	private static final String APPEND_BUTTON_TEXT_KEY = Coat.MOD_ID + ".list.append";

@@ -1,8 +1,6 @@
 package de.siphalor.coat.list.entry;
 
 import com.google.common.collect.ImmutableList;
-//- import com.mojang.blaze3d.vertex.PoseStack;
-//- import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.cursor.CoatCursorTypes;
 import de.siphalor.coat.handler.ConfigEntryHandler;
@@ -12,8 +10,19 @@ import de.siphalor.coat.input.InputChangeListener;
 //- import de.siphalor.coat.util.CoatNarrationUtils;
 import de.siphalor.coat.util.CoatUtil;
 import de.siphalor.coat.util.TextButtonWidget;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
+//- import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.Getter;
+
+//- import com.mojang.blaze3d.platform.cursor.CursorTypes;
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
@@ -31,18 +40,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.time.Duration;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Collection;
-//- import java.util.Collections;
-//- import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
  * A config entry with an input, a description and a reset button.
@@ -644,12 +643,12 @@ public class ConfigCategoryConfigEntry<V> extends ConfigContainerCompoundEntry i
 	//# elif MC_VERSION_NUMBER >= 11700
 	//- @Override
 	//- public NarrationPriority narrationPriority() {
-		//- NarrationPriority priority = CoatNarrationUtils.containerNarrationPriority(this);
-		//- if (priority != NarrationPriority.NONE) {
-		//- 	return priority;
-		//- }
+	//- 	NarrationPriority priority = CoatNarrationUtils.containerNarrationPriority(this);
+	//- 	if (priority != NarrationPriority.NONE) {
+	//- 		return priority;
+	//- 	}
 
-		//- return hoveredMessage != null || hoveredDescription ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+	//- 	return hoveredMessage != null || hoveredDescription ? NarrationPriority.HOVERED : NarrationPriority.NONE;
 	//- }
 	//# end
 

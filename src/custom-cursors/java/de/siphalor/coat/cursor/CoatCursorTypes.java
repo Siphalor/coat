@@ -1,9 +1,9 @@
 package de.siphalor.coat.cursor;
 
-import com.mojang.blaze3d.platform.cursor.CursorType;
-//- import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.datafixers.util.Pair;
+import java.nio.ByteBuffer;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Nullable;
 //- import org.lwjgl.glfw.GLFW;
 //- import org.lwjgl.glfw.GLFWImage;
@@ -12,10 +12,11 @@ import org.lwjgl.sdl.SDLPixels;
 import org.lwjgl.sdl.SDLSurface;
 import org.lwjgl.sdl.SDL_Surface;
 import org.lwjgl.system.MemoryUtil;
-import java.nio.ByteBuffer;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.cursor.CursorType;
+//- import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.mojang.datafixers.util.Pair;
 
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

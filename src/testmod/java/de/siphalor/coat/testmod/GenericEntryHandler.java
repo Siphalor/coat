@@ -2,12 +2,12 @@ package de.siphalor.coat.testmod;
 
 import de.siphalor.coat.handler.ConfigEntryHandler;
 import de.siphalor.coat.handler.Message;
-import net.minecraft.network.chat.Component;
-//- import net.minecraft.network.chat.TextComponent;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.Collection;
 import java.util.function.Function;
+import org.jetbrains.annotations.NotNull;
+
+import net.minecraft.network.chat.Component;
+//- import net.minecraft.network.chat.TextComponent;
 
 public class GenericEntryHandler<V> implements ConfigEntryHandler<V> {
 	private final V def;

@@ -1,11 +1,11 @@
 package de.siphalor.coat.list.entry;
 
 //- import de.siphalor.coat.input.ConfigInput;
-//- import de.siphalor.coat.input.ConfigInput;
 import de.siphalor.coat.list.EntryContainer;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * An abstract entry that consists of several sub elements.

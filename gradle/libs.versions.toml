@@ -1,6 +1,6 @@
 [versions]
 fabric-loader = "0.20.1"
-jcyo = "0.5.0"
+jcyo = "0.6.4"
 lombok = "1.18.38"
 
 [plugins]

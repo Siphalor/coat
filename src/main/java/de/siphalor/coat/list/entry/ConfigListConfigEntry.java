@@ -2,6 +2,7 @@ package de.siphalor.coat.list.entry;
 
 import de.siphalor.coat.handler.ConfigEntryHandler;
 import de.siphalor.coat.input.ConfigInput;
+
 import net.minecraft.network.chat.MutableComponent;
 
 /**

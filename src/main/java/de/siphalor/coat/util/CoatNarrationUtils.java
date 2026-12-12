@@ -1,15 +1,15 @@
 package de.siphalor.coat.util;
 
+//- import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.ApiStatus;
+
 //- import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.components.events.ContainerEventHandler;
 //- import net.minecraft.client.gui.components.events.GuiEventListener;
 //- import net.minecraft.client.gui.narration.NarratableEntry;
 //- import net.minecraft.client.gui.narration.NarrationElementOutput;
-import org.jetbrains.annotations.ApiStatus;
-
-//- import java.util.Optional;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @ApiStatus.Internal

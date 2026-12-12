@@ -1,10 +1,13 @@
 package de.siphalor.coat.screen;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.category.ConfigTreeEntry;
-//- import net.minecraft.client.gui.GuiGraphics;
+import java.util.Collection;
+import java.util.List;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 //- import net.minecraft.client.Minecraft;
+//- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 //- import net.minecraft.client.gui.components.Widget;
@@ -16,9 +19,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
-
-import java.util.Collection;
-import java.util.List;
 
 public interface ConfigContentWidget
 		extends GuiEventListener,

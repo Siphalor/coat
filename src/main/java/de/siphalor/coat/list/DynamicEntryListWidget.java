@@ -1,6 +1,29 @@
 package de.siphalor.coat.list;
 
 import com.google.common.collect.Lists;
+//- import de.siphalor.coat.util.CoatColor;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
+import de.siphalor.coat.util.CoatUtil;
+import de.siphalor.coat.util.TickableElement;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.ints.IntListIterator;
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+//- import java.util.Optional;
+import lombok.Getter;
+import lombok.Setter;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+//- import org.lwjgl.opengl.GL11;
+
+import com.mojang.blaze3d.platform.InputConstants;
 //- import com.mojang.blaze3d.systems.RenderSystem;
 //- import com.mojang.blaze3d.vertex.BufferBuilder;
 //- import com.mojang.blaze3d.vertex.BufferUploader;
@@ -8,23 +31,10 @@ import com.google.common.collect.Lists;
 //- import com.mojang.blaze3d.vertex.PoseStack;
 //- import com.mojang.blaze3d.vertex.Tesselator;
 //- import com.mojang.blaze3d.vertex.VertexFormat;
-//- import de.siphalor.coat.util.CoatColor;
-//- import de.siphalor.coat.util.CoatColor;
-//- import com.mojang.blaze3d.systems.RenderSystem;
-//- import de.siphalor.coat.util.CoatNarrationUtils;
-import de.siphalor.coat.util.CoatUtil;
-import de.siphalor.coat.util.TickableElement;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
-import it.unimi.dsi.fastutil.ints.IntListIterator;
-import lombok.Getter;
-import lombok.Setter;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-//- import net.minecraft.client.gui.GuiGraphics;
-//- import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.ComponentPath;
+//- import net.minecraft.client.gui.GuiComponent;
+//- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Renderable;
@@ -34,11 +44,6 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-//- import net.minecraft.client.renderer.GameRenderer;
-//- import net.minecraft.client.renderer.ShaderManager;
-//- import net.minecraft.client.renderer.ShaderProgram;
-//- import net.minecraft.client.renderer.RenderType;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
@@ -46,20 +51,13 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+//- import net.minecraft.client.renderer.GameRenderer;
+//- import net.minecraft.client.renderer.RenderType;
+//- import net.minecraft.client.renderer.ShaderManager;
+//- import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.resources.Identifier;
 //- import net.minecraft.resources.ResourceLocation;
 //- import net.minecraft.util.Mth;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-//- import org.lwjgl.opengl.GL11;
-
-import java.util.AbstractList;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-//- import java.util.Optional;
 
 /**
  * This is a reimplementation of {@link net.minecraft.client.gui.components.AbstractSelectionList} to enable variable item heights.
@@ -520,15 +518,15 @@ public class DynamicEntryListWidget<E extends DynamicEntryListWidget.Entry> exte
 		//- RenderSystem.depthFunc(GL11.GL_LEQUAL);
 
 		//- CoatUtil.drawTintedTiledTexture(
-				//- getListBackground(),
-				//- left,
-				//- top,
-				//- right,
-				//- bottom,
-				//- -100,
-				//- 32F,
-				//- (int) getScrollYOffset(),
-				//- backgroundTint
+		//- 		getListBackground(),
+		//- 		left,
+		//- 		top,
+		//- 		right,
+		//- 		bottom,
+		//- 		-100,
+		//- 		32F,
+		//- 		(int) getScrollYOffset(),
+		//- 		backgroundTint
 		//- );
 		//# end
 	}

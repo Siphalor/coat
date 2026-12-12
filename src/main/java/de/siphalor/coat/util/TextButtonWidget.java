@@ -1,10 +1,11 @@
 package de.siphalor.coat.util;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 //- import lombok.Getter;
+import lombok.Setter;
+
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import lombok.Setter;
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
@@ -148,7 +149,7 @@ public class TextButtonWidget extends Button {
 			//# end
 			//# if MC_VERSION_NUMBER < 12108
 			//- if (originalMessage != getMessage()) {
-				//- CoatUtil.renderTooltip(graphics, mouseX, mouseY, originalMessage);
+			//- 	CoatUtil.renderTooltip(graphics, mouseX, mouseY, originalMessage);
 			//- }
 			//# end
 		}

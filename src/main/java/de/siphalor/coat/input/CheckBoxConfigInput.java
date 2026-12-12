@@ -1,14 +1,15 @@
 package de.siphalor.coat.input;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
+import org.jetbrains.annotations.NotNull;
+
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * A boolean {@link ConfigInput} which displays as a checkbox.

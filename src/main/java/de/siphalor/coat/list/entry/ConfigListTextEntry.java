@@ -1,8 +1,12 @@
 package de.siphalor.coat.list.entry;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
@@ -12,10 +16,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * A textual entry for config list widgets.

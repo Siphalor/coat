@@ -1,9 +1,9 @@
 package de.siphalor.coat.handler;
 
-import net.minecraft.network.chat.Component;
+import java.util.Collection;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
+import net.minecraft.network.chat.Component;
 
 /**
  * A handler for an entry. This should handle the entry from the implementation that controls the config entry.

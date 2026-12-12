@@ -3,11 +3,12 @@ package de.siphalor.coat.handler;
 import de.siphalor.coat.Coat;
 import lombok.Getter;
 import lombok.Setter;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Defines an information message to be shown to the user.

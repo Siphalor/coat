@@ -1,12 +1,15 @@
 package de.siphalor.coat.screen;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.DynamicEntryListWidget;
 import de.siphalor.coat.list.entry.MessageListEntry;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.Getter;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,9 +19,6 @@ import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * A screen that shows the user a list of messages with the option to acknowledging them

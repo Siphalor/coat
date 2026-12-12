@@ -1,11 +1,15 @@
 package de.siphalor.coat.util.renderstate;
 
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2f;
+import org.joml.Vector4f;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
 //# if MC_VERSION_NUMBER >= 260300
 //- import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //# else
 //- import com.mojang.blaze3d.pipeline.RenderPipeline;
 //# end
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -14,9 +18,6 @@ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 //# else
 //- import net.minecraft.client.gui.render.state.GuiElementRenderState;
 //# end
-import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3x2f;
-import org.joml.Vector4f;
 
 public record IndividuallyColoredBlitRenderState(
 		//# if MC_VERSION_NUMBER >= 260400

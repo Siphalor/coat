@@ -1,15 +1,15 @@
 package de.siphalor.coat.list.entry;
 
-//- import com.mojang.blaze3d.systems.RenderSystem;
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.handler.Message;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 //- import de.siphalor.coat.util.CoatUtil;
-//- import net.minecraft.client.gui.GuiGraphics;
-//- import org.lwjgl.opengl.GL32;
-
 import java.util.Collection;
 import java.util.Collections;
+//- import org.lwjgl.opengl.GL32;
+
+//- import com.mojang.blaze3d.systems.RenderSystem;
+//- import com.mojang.blaze3d.vertex.PoseStack;
+//- import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * A horizontal break to be used in config lists.

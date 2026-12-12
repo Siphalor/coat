@@ -7,17 +7,17 @@ import de.siphalor.coat.list.entry.ConfigContainerEntry;
 import de.siphalor.coat.list.entry.ConfigContainerLinkEntry;
 import de.siphalor.coat.list.entry.ConfigListHorizontalBreak;
 import de.siphalor.coat.screen.ConfigContentWidget;
-import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-//- import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+//- import net.minecraft.resources.ResourceLocation;
 
 /**
  * A config list with entries and subTrees.

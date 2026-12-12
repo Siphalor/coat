@@ -4,6 +4,7 @@ import de.siphalor.coat.cursor.CoatCursorTypes;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+
 import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)

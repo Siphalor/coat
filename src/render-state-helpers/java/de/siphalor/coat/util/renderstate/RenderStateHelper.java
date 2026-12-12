@@ -2,9 +2,10 @@ package de.siphalor.coat.util.renderstate;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
+
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RenderStateHelper {

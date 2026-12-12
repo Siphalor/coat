@@ -1,10 +1,14 @@
 package de.siphalor.coat.input;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
-//- import com.mojang.blaze3d.vertex.PoseStack;
-//- import de.siphalor.coat.util.CoatNarrationUtils;
-//- import net.minecraft.client.gui.GuiGraphics;
 import de.siphalor.coat.Coat;
+//- import de.siphalor.coat.util.CoatNarrationUtils;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
+//- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 //- import net.minecraft.client.gui.components.Widget;
@@ -16,11 +20,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * A user input for a configuration entry.

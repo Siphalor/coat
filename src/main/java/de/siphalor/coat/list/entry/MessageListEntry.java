@@ -1,6 +1,5 @@
 package de.siphalor.coat.list.entry;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.DynamicEntryListWidget;
@@ -9,6 +8,12 @@ import de.siphalor.coat.list.complex.ConfigCategoryWidget;
 import de.siphalor.coat.screen.ConfigScreen;
 import de.siphalor.coat.screen.MessagesScreen;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //- import net.minecraft.client.gui.GuiGraphics;
@@ -23,11 +28,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * A list entry linking to a message and providing functionality to jump to it.
@@ -247,22 +247,22 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 	//# elif MC_VERSION_NUMBER >= 11700
 	//- @Override
 	//- public NarrationPriority narrationPriority() {
-		//- if (hovered) {
-		//- 	return NarrationPriority.HOVERED;
-		//- } else if (getFocused() != null) {
-		//- 	return NarrationPriority.FOCUSED;
-		//- } else {
-		//- 	return NarrationPriority.NONE;
-		//- }
+	//- 	if (hovered) {
+	//- 		return NarrationPriority.HOVERED;
+	//- 	} else if (getFocused() != null) {
+	//- 		return NarrationPriority.FOCUSED;
+	//- 	} else {
+	//- 		return NarrationPriority.NONE;
+	//- 	}
 	//- }
 
 	//- @Override
 	//- public void updateNarration(NarrationElementOutput output) {
-		//- if (jumpButton.isHovered() || jumpButton.isFocused()) {
-		//- 	jumpButton.updateNarration(output);
-		//- } else {
-		//- 	super.updateNarration(output);
-		//- }
+	//- 	if (jumpButton.isHovered() || jumpButton.isFocused()) {
+	//- 		jumpButton.updateNarration(output);
+	//- 	} else {
+	//- 		super.updateNarration(output);
+	//- 	}
 	//- }
 	//# end
 }

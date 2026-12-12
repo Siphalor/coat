@@ -1,7 +1,5 @@
 package de.siphalor.coat.screen;
 
-//- import com.mojang.blaze3d.systems.RenderSystem;
-//- import com.mojang.blaze3d.vertex.PoseStack;
 import de.siphalor.coat.Coat;
 import de.siphalor.coat.handler.Message;
 import de.siphalor.coat.list.DynamicEntryListWidget;
@@ -9,23 +7,25 @@ import de.siphalor.coat.list.EntryContainer;
 import de.siphalor.coat.list.category.ConfigTreeEntry;
 import de.siphalor.coat.util.CoatColor;
 import de.siphalor.coat.util.CoatUtil;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+//- import org.lwjgl.opengl.GL32;
+
+//- import com.mojang.blaze3d.systems.RenderSystem;
+//- import com.mojang.blaze3d.vertex.PoseStack;
+//- import net.minecraft.client.Minecraft;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//- import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 //- import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-//- import org.lwjgl.opengl.GL32;
-
-import java.util.Collection;
-import java.util.Deque;
-import java.util.LinkedList;
-import java.util.List;
 
 /**
  * A Coat config screen.

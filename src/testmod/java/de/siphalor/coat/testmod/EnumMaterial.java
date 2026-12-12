@@ -1,10 +1,10 @@
 package de.siphalor.coat.testmod;
 
 import de.siphalor.coat.util.EnumeratedMaterial;
+import java.util.Locale;
+
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TranslatableComponent;
-
-import java.util.Locale;
 
 public class EnumMaterial<T extends Enum<T>> implements EnumeratedMaterial<T> {
 	private final Class<T> enumClass;

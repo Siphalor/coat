@@ -1,15 +1,15 @@
 package de.siphalor.coat.input;
 
-//- import com.mojang.blaze3d.vertex.PoseStack;
+import java.text.NumberFormat;
 import lombok.Setter;
+
+//- import com.mojang.blaze3d.vertex.PoseStack;
 //- import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 //- import net.minecraft.network.chat.TextComponent;
 //- import net.minecraft.util.Mth;
-
-import java.text.NumberFormat;
 
 /**
  * A numeric config input displayed as a slider.
