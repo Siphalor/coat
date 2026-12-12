@@ -234,17 +234,7 @@ public class CycleButtonConfigInput<T> extends AbstractContainerEventHandler imp
 	//# else
 	//- @Override
 	//- public NarrationPriority narrationPriority() {
-	//- 	//# if MC_VERSION_NUMBER >= 11904
-	//- 	if (isFocused()) {
-	//- 	//# else
-	//- 	if (getFocused() != null) {
-	//- 	//# end
-	//- 		return NarrationPriority.FOCUSED;
-	//- 	} else if (!button.isHovered()) {
-	//- 		return NarrationPriority.HOVERED;
-	//- 	} else {
-	//- 		return NarrationPriority.NONE;
-	//- 	}
+	//- 	return button.narrationPriority();
 	//- }
 	//# end
 

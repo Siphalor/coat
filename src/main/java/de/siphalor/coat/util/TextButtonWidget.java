@@ -200,4 +200,10 @@ public class TextButtonWidget extends Button {
 	//- 	super.setMessage(CoatUtil.intelliTrim(Minecraft.getInstance().font, originalMessage, width));
 	//- }
 	//# end
+
+	//# if MC_VERSION_NUMBER <= 11904
+	//- public boolean isHovered() {
+	//- 	return isHovered;
+	//- }
+	//# end
 }

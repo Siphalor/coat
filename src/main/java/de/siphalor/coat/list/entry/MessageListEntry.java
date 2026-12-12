@@ -258,7 +258,7 @@ public class MessageListEntry extends ConfigContainerCompoundEntry {
 
 	//- @Override
 	//- public void updateNarration(NarrationElementOutput output) {
-	//- 	if (jumpButton.isHovered() || jumpButton.isFocused()) {
+	//- 	if (jumpButton.narrationPriority() != NarrationPriority.NONE) {
 	//- 		jumpButton.updateNarration(output);
 	//- 	} else {
 	//- 		super.updateNarration(output);

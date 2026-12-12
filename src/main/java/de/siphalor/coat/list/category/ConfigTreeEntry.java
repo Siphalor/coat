@@ -189,6 +189,7 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 				nameButton.setMessage(
 						nameButton.getOriginalMessage().copy().withStyle(style -> nameButton.getOriginalMessage().getStyle().withItalic(true))
 				);
+				//# if MC_VERSION_NUMBER >= 11700
 				nameButton.setNarrationMessage(
 						//# if MC_VERSION_NUMBER >= 11900
 						Component.translatable(CATEGORY_OPEN_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
@@ -196,11 +197,13 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 						//- new TranslatableComponent(CATEGORY_OPEN_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
 						//# end
 				);
+				//# end
 				setExpanded(true);
 			} else {
 				nameButton.setMessage(
 						nameButton.getOriginalMessage().copy().withStyle(style -> nameButton.getOriginalMessage().getStyle().withItalic(false))
 				);
+				//# if MC_VERSION_NUMBER >= 11700
 				nameButton.setNarrationMessage(
 						//# if MC_VERSION_NUMBER >= 11900
 						Component.translatable(CATEGORY_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
@@ -208,6 +211,7 @@ public class ConfigTreeEntry extends ConfigContainerCompoundEntry {
 						//- new TranslatableComponent(CATEGORY_NARRATION_TEXT_KEY, nameButton.getOriginalMessage())
 						//# end
 				);
+				//# end
 			}
 		}
 		this.open = open;
